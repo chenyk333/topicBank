@@ -40,41 +40,33 @@
 		
 		<view class="cen">
 			<view class="info">
-				<image class="top" src="/static/images/zjlx.png"></image>
+				<image class="top" src="/static/images/practice.png"></image>
 				<view class="bottom">章节练习</view>
 			</view>
 			<view class="info">
-				<image class="top" src="/static/images/zjlx.png"></image>
-				<view class="bottom">章节练习</view>
+				<image class="top" src="/static/images/errorTopic.png"></image>
+				<view class="bottom">高频错题</view>
 			</view>
 			<view class="info">
-				<image class="top" src="/static/images/zjlx.png"></image>
-				<view class="bottom">章节练习</view>
+				<image class="top" src="/static/images/lastTopics.png"></image>
+				<view class="bottom">历年真题</view>
 			</view>
 			<view class="info">
-				<image class="top" src="/static/images/zjlx.png"></image>
-				<view class="bottom">章节练习</view>
+				<image class="top" src="/static/images/keynote.png"></image>
+				<view class="bottom">考点精析</view>
+			</view>			
+			<view class="info">
+				<image class="top" src="/static/images/menber.png"></image>
+				<view class="bottom">狂背四件套</view>
 			</view>
 			<view class="info">
-				<image class="top" src="/static/images/zjlx.png"></image>
-				<view class="bottom">章节练习</view>
-			</view>
-			<view class="info">
-				<image class="top" src="/static/images/zjlx.png"></image>
-				<view class="bottom">章节练习</view>
-			</view>
-			<view class="info">
-				<image class="top" src="/static/images/zjlx.png"></image>
-				<view class="bottom">章节练习</view>
-			</view>
-			<view class="info">
-				<image class="top" src="/static/images/zjlx.png"></image>
-				<view class="bottom">章节练习</view>
+				<image class="top" src="/static/images/mynote.png"></image>
+				<view class="bottom">我的笔记</view>
 			</view>
 		</view>
 		
 		<view class="recommend">
-			<image src="/static/images/推荐.png" class="re_icon"></image>
+			<image src="/static/images/recommend.png" class="re_icon"></image>
 			<view class="re_title">推荐题库</view>
 		</view>
 		
@@ -202,7 +194,7 @@
 			background-color: white;
 			
 			.info{
-				flex: 0 0 15%;
+				flex: 0 0 25%;
 				display: flex;
 				flex-direction: column;
 				justify-content: center;
@@ -218,6 +210,7 @@
 					margin-top: 10rpx;
 					align-items: center;
 					font-size: 28rpx;
+					color: gray;
 				}
 			}
 			
