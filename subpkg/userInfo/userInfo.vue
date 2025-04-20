@@ -181,8 +181,8 @@
 			justify-content: center;
 			
 			.headimg{
-				width: 200rpx;
-				height: 200rpx;
+				width: 300rpx;
+				height: 300rpx;
 				border-radius: 200rpx;
 				background-color: #86d7cd;
 			}
@@ -191,17 +191,19 @@
 		.item{
 			margin-top: 20rpx;
 			display: flex;
-			border-bottom: 1rpx solid #f0f0f0;
+			border-bottom: 5rpx dotted #f0f0f0;
 			padding-bottom: 20rpx;
 			align-items: center;
 			
 			.text{
+				font-weight: bold;
 				width: 100rpx;
 			}
 			
 			.inputText{
 				margin-left: 50rpx;
 				text-align: left;
+				color: gray;
 			}
 			
 			picker{

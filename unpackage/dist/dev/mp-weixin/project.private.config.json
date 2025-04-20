@@ -8,6 +8,13 @@
     "miniprogram": {
       "list": [
         {
+          "name": "subpkg/order/order",
+          "pathName": "subpkg/order/order",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
           "name": "subpkg/protocol/protocol",
           "pathName": "subpkg/protocol/protocol",
           "query": "",

@@ -46,6 +46,13 @@
 					{
 						"navigationBarTitleText" : "联系我们"
 					}
+				},
+				{
+					"path" : "order/order",
+					"style" : 
+					{
+						"navigationBarTitleText" : "我的订单"
+					}
 				}
 			]
 		}

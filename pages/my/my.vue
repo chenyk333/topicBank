@@ -155,7 +155,7 @@
 					case 4:
 						//索引为4则跳转到我的订单
 						uni.navigateTo({
-							url:'/subpkg/userInfo/userInfo'
+							url:'/subpkg/order/order'
 						})
 					break;
 					case 5:
