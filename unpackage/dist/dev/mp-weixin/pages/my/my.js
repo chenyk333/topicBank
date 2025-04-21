@@ -263,7 +263,6 @@ var _default = {
         }
       });
     },
-    //点击功能列表里的功能触发
     toPage: function toPage(dz) {
       //判断是否登陆，如果未登录则跳转至登陆页
       /* if(this.is_denglu === 0) return uni.navigateTo({

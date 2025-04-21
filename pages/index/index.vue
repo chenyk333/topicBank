@@ -39,11 +39,11 @@
 		</view>
 		
 		<view class="cen">
-			<view class="info">
+			<view class="info" @click="toPage(0)">
 				<image class="top" src="/static/images/practice.png"></image>
 				<view class="bottom">章节练习</view>
 			</view>
-			<view class="info">
+			<view class="info"  @click="toPage(1)">
 				<image class="top" src="/static/images/errorTopic.png"></image>
 				<view class="bottom">高频错题</view>
 			</view>
@@ -130,7 +130,65 @@
 			this.$store.state.pheight = uni.getSystemInfoSync().windowHeight
 		},
 		methods: {
-
+			toPage(num){
+				
+				//判断是否登陆，如果未登录则跳转至登陆页
+				/* if(this.is_denglu === 0) return uni.navigateTo({
+					url:'/subpkg/login/login'
+				}) */
+				
+				//判断传进来的索引值
+				switch(num){
+					case 0: 
+						//索引为1则跳转到我的题库
+						uni.navigateTo({
+							url:'/subpkg/practice/practice',
+						})
+					break;
+					case 1:
+						//索引为1则跳转到我的题库
+						uni.navigateTo({
+							url:'/subpkg/mycollect/mycollect',
+						})
+					break;
+					case 2:
+						//索引为2则跳转到我的收藏
+						uni.navigateTo({
+							url:'/subpkg/broswerhistory/broswerhistory'
+						})
+					break;
+					case 3:
+						//索引为3则跳转到我的错题
+						uni.navigateTo({
+							url:'/subpkg/enrollrecord/enrollrecord'
+						})
+					break;	
+					case 4:
+						//索引为4则跳转到我的订单
+						uni.navigateTo({
+							url:'/subpkg/order/order'
+						})
+					break;
+					case 5:
+						//索引为5则跳转到编辑资料
+						uni.navigateTo({
+							url:'/subpkg/userInfo/userInfo'
+						})
+					break;
+					case 6:
+						//索引为6则跳转到用户协议
+						uni.navigateTo({
+							url:'/subpkg/protocol/protocol'
+						})
+					break;
+					case 7:
+						//索引为6则跳转到联系我们
+						uni.navigateTo({
+							url:'/subpkg/contactus/contactus'
+						})
+					break;
+				}
+			}
 		}
 	}
 </script>

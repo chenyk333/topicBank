@@ -11,7 +11,8 @@
         "protocol/protocol",
         "userInfo/userInfo",
         "contactus/contactus",
-        "order/order"
+        "order/order",
+        "practice/practice"
       ]
     }
   ],

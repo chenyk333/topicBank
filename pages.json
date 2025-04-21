@@ -53,6 +53,13 @@
 					{
 						"navigationBarTitleText" : "我的订单"
 					}
+				},
+				{
+					"path" : "practice/practice",
+					"style" : 
+					{
+						"navigationBarTitleText" : "章节练习"
+					}
 				}
 			]
 		}
