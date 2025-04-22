@@ -1,6 +1,6 @@
 <template>
 	<!-- 我的页面 -->
-	<view class="content"  :style="{height:bghigth+'px'}">
+	<view class="content" :style="{height:bghigth+'px'}">
 		
 		<!-- 头像姓名 -->
 		<view  @click="toPage(0)">

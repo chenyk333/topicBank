@@ -60,6 +60,13 @@
 					{
 						"navigationBarTitleText" : "章节练习"
 					}
+				},
+				{
+					"path" : "wrongquestion/wrongquestion",
+					"style" : 
+					{
+						"navigationBarTitleText" : "高频错题"
+					}
 				}
 			]
 		}

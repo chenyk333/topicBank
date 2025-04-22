@@ -140,15 +140,15 @@
 				//判断传进来的索引值
 				switch(num){
 					case 0: 
-						//索引为1则跳转到我的题库
+						//索引为1则跳转到章节练习
 						uni.navigateTo({
 							url:'/subpkg/practice/practice',
 						})
 					break;
 					case 1:
-						//索引为1则跳转到我的题库
+						//索引为1则跳转到高频错题
 						uni.navigateTo({
-							url:'/subpkg/mycollect/mycollect',
+							url:'/subpkg/wrongquestion/wrongquestion',
 						})
 					break;
 					case 2:

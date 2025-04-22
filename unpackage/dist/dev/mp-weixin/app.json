@@ -12,7 +12,8 @@
         "userInfo/userInfo",
         "contactus/contactus",
         "order/order",
-        "practice/practice"
+        "practice/practice",
+        "wrongquestion/wrongquestion"
       ]
     }
   ],

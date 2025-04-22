@@ -1,5 +1,5 @@
 <template>
-	<view class="content">
+	<view class="content" :style="{height:bghigth+'px'}">
 		<view class="title">
 			<view class="left">
 				<view class="name">广西-高校教师职业道德修养</view>
@@ -71,9 +71,12 @@
 	export default {
 		data() {
 			return {
-				
+				bghigth:0,
 			};
-		}
+		},onShow() {
+			//获取页面高度赋值给this.bghigth
+			this.bghigth = this.$store.state.pheight
+		},
 	}
 </script>
 
