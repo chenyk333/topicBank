@@ -47,19 +47,19 @@
 				<image class="top" src="/static/images/errorTopic.png"></image>
 				<view class="bottom">高频错题</view>
 			</view>
-			<view class="info">
+			<view class="info" @click="toPage(2)">
 				<image class="top" src="/static/images/lastTopics.png"></image>
 				<view class="bottom">历年真题</view>
 			</view>
-			<view class="info">
+			<view class="info" @click="toPage(3)">
 				<image class="top" src="/static/images/keynote.png"></image>
 				<view class="bottom">考点精析</view>
 			</view>			
-			<view class="info">
+			<view class="info"  @click="toPage(4)">
 				<image class="top" src="/static/images/menber.png"></image>
 				<view class="bottom">狂背四件套</view>
 			</view>
-			<view class="info">
+			<view class="info" @click="toPage(5)">
 				<image class="top" src="/static/images/mynote.png"></image>
 				<view class="bottom">我的笔记</view>
 			</view>
@@ -152,39 +152,27 @@
 						})
 					break;
 					case 2:
-						//索引为2则跳转到我的收藏
+						//索引为2则跳转到历年真题
 						uni.navigateTo({
-							url:'/subpkg/broswerhistory/broswerhistory'
+							url:'/subpkg/lastyear/lastyear'
 						})
 					break;
 					case 3:
-						//索引为3则跳转到我的错题
+						//索引为3则跳转到考点精析
 						uni.navigateTo({
-							url:'/subpkg/enrollrecord/enrollrecord'
+							url:'/subpkg/keynote/keynote'
 						})
 					break;	
 					case 4:
-						//索引为4则跳转到我的订单
+						//索引为4则跳转到狂背四件套
 						uni.navigateTo({
 							url:'/subpkg/order/order'
 						})
 					break;
 					case 5:
-						//索引为5则跳转到编辑资料
+						//索引为5则跳转到我的笔记
 						uni.navigateTo({
-							url:'/subpkg/userInfo/userInfo'
-						})
-					break;
-					case 6:
-						//索引为6则跳转到用户协议
-						uni.navigateTo({
-							url:'/subpkg/protocol/protocol'
-						})
-					break;
-					case 7:
-						//索引为6则跳转到联系我们
-						uni.navigateTo({
-							url:'/subpkg/contactus/contactus'
+							url:'/subpkg/mynote/mynote'
 						})
 					break;
 				}

@@ -12,58 +12,27 @@
 		<view class="buy">
 			购买章节
 		</view>
-		<view class="year">2025版题库</view>
-		<view class="topic">
-			<view class="top">
-				<veiw class="title">
-					<image class="icon" src="/static/images/daypotic.png"></image>
-					<view class="name">第一章 高校教师职业道德的基础</view>
-					<view class="price">付费</view>
-				</veiw>
-				<image class="quick" src="/static/images/quick.png"></image>
-			</view>
-			<progress percent="30" activeColor="#86d7cd" stroke-width="6" border-radius="20" />
-			<view class="bottom">
-				<view>答题时长：0.2</view>
-				<view>总题量：0/54</view>
-				<view>错误：0/54</view>
-				<view>正确：0/54</view>
-			</view>
-		</view>
-		<view class="topic">
-			<view class="top">
-				<veiw class="title">
-					<image class="icon" src="/static/images/daypotic.png"></image>
-					<view class="name">第一章 高校教师职业道德的基础</view>
-					<view class="price">付费</view>
-				</veiw>
-				<image class="quick" src="/static/images/quick.png"></image>
-			</view>
-			<progress percent="30" activeColor="#86d7cd" stroke-width="6" border-radius="20" />
-			<view class="bottom">
-				<view>答题时长：0.2</view>
-				<view>总题量：0/54</view>
-				<view>错误：0/54</view>
-				<view>正确：0/54</view>
-			</view>
-		</view>
-		<view class="topic">
-			<view class="top">
-				<veiw class="title">
-					<image class="icon" src="/static/images/daypotic.png"></image>
-					<view class="name">第一章 高校教师职业道德的基础</view>
-					<view class="price">付费</view>
-				</veiw>
-				<image class="quick" src="/static/images/quick.png"></image>
-			</view>
-			<progress percent="30" activeColor="#86d7cd" stroke-width="6" border-radius="20" />
-			<view class="bottom">
-				<view>答题时长：0.2</view>
-				<view>总题量：0/54</view>
-				<view>错误：0/54</view>
-				<view>正确：0/54</view>
-			</view>
-		</view>
+		<uni-collapse>
+			<uni-collapse-item :open="true" :title="item.title" v-for="(item, index) in topicList" :key="index" thumb="/static/images/daypotic.png">
+					<view class="topic" v-for="(chapter, i) in item.chapters" :key="i">
+						<view class="top">
+							<veiw class="title">
+								<view class="name">{{chapter.name}}</view>
+								<view class="state">{{chapter.state}}</view>
+							</veiw>
+							<image class="quick" src="/static/images/quick.png"></image>
+						</view>
+						<progress percent="30" activeColor="#86d7cd" stroke-width="6" border-radius="20" />
+						<view class="bottom">
+							<view>答题时长：{{chapter.answeringTime}}</view>
+							<view>总题量：{{chapter.total}}</view>
+							<view>错误：{{chapter.error}}</view>
+							<view>正确：{{chapter.correct}}</view>
+						</view>
+					</view>
+			</uni-collapse-item>
+		</uni-collapse>
+		
 	</view>
 </template>
 
@@ -72,6 +41,21 @@
 		data() {
 			return {
 				bghigth:0,
+				topicList:[
+					{
+						title:'2025版题库',
+						chapters:[
+							{
+								name:'第一章 高校教师职业道德的基础',
+								state:'未解锁',
+								answeringTime:0.2,
+								total:'0/54',
+								correct:'0/54',
+								error:'0/54'
+							}
+						]
+					}
+				]
 			};
 		},onShow() {
 			//获取页面高度赋值给this.bghigth
@@ -127,9 +111,10 @@
 		line-height: 80rpx;
 	}
 	
-	.year{
+	.uni-collapse-item__title-text{
 		margin: 20rpx 0;
 		font-weight: bold;
+		font-size: 32rpx;
 	}
 	.topic{
 		margin: 20rpx 0;
@@ -152,10 +137,10 @@
 				.name{
 					
 				}
-				.price{
-					margin-left: 10rpx;
+				.state{
+					margin-left: 20rpx;
 					background-color: #95efe3;
-					border-radius: 20rpx;
+					border-radius: 10rpx;
 					color: white;
 					font-size: 24rpx;
 					padding: 8rpx;

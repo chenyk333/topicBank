@@ -35,7 +35,7 @@
   flex-direction: column;
   justify-content: center;
   text-align: center;
-  border-radius: 20rpx;
+  border-radius: 10rpx;
   margin-bottom: 20rpx;
 }
 .content .top .code {

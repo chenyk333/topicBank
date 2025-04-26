@@ -26,7 +26,7 @@
 		<view class="word">
 			<view class="title">兑换问题说明</view>
 			<view class="title">1.刷题系统有时间限制吗?</view>
-			<view class="line">题库升级更新需要加钱吗?购买后可以用兑换码激活题库/押题，有效期从购买之日起算;考试题库:购买后，有效期为1年;考前押题:购买后，只对购买当次考试有效，考试结束后失效;温馨提示:在有效期内，免费更新、免费升级，可以清除记录，反复刷题。</view>
+			<view class="line">题库升级更新需要加钱吗?购买后可以用兑换码激活题库/押题，免费更新、免费升级，可以清除记录，反复刷题。</view>
 			<view class="title">2.题库是否会更新，什么时候更新?</view>
 			<view class="line">是的，题库会持续更新的。如果考试大纲或者教材有变化，我们都会第一时间更新;同时新的题目是自动实时更新到题库的。</view>
 			<view class="title">3.下单后多久可以发货，发货后还能退款吗?</view>
@@ -139,7 +139,7 @@
 			flex-direction: column;
 			justify-content: center;
 			text-align: center;
-			border-radius: 20rpx;
+			border-radius: 10rpx;
 			margin-bottom: 20rpx;
 			
 			.code{

@@ -67,6 +67,27 @@
 					{
 						"navigationBarTitleText" : "高频错题"
 					}
+				},
+				{
+					"path" : "lastyear/lastyear",
+					"style" : 
+					{
+						"navigationBarTitleText" : "历年真题"
+					}
+				},
+				{
+					"path" : "mynote/mynote",
+					"style" : 
+					{
+						"navigationBarTitleText" : "我的笔记"
+					}
+				},
+				{
+					"path" : "keynote/keynote",
+					"style" : 
+					{
+						"navigationBarTitleText" : "考点精析"
+					}
 				}
 			]
 		}

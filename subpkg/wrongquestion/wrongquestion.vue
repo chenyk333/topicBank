@@ -16,8 +16,13 @@
 				</view>
 			</view>
 			<image class="quick" src="/static/images/quick.png"></image>
-			
 		</view>
+		<!-- 如果用户没有订单则显示以下提示 -->
+		<view class="noOrder" v-if="noteList.length === 0">
+			<image class="icon" src="../../static/images/noOrder.png"></image>
+			<view class="text" >暂无数据</view>
+		</view>
+		
 	</view>
 </template>
 
@@ -38,7 +43,8 @@
 						id:2,
 						name:'答题组卷'
 					},
-				]
+				],
+				noteList:[]
 			};
 		},
 		onShow() {
@@ -119,6 +125,26 @@
 			color: gray;
 			justify-content: space-between;
 			font-size: 26rpx;
+		}
+	}
+	
+	.noOrder{
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		position: relative;
+		top: 30%;
+		
+		.icon{
+			width: 190rpx;
+			height: 160rpx;
+		}
+		
+		.text{
+			margin-top: 20rpx;
+			font-size: 34rpx;
+			color: gray;
 		}
 	}
 }

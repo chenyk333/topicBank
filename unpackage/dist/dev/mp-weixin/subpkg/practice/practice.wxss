@@ -67,9 +67,10 @@
   height: 80rpx;
   line-height: 80rpx;
 }
-.content .year {
+.content .uni-collapse-item__title-text {
   margin: 20rpx 0;
   font-weight: bold;
+  font-size: 32rpx;
 }
 .content .topic {
   margin: 20rpx 0;
@@ -92,10 +93,10 @@
 .content .topic .top .title {
   font-weight: bold;
 }
-.content .topic .top .title .price {
-  margin-left: 10rpx;
+.content .topic .top .title .state {
+  margin-left: 20rpx;
   background-color: #95efe3;
-  border-radius: 20rpx;
+  border-radius: 10rpx;
   color: white;
   font-size: 24rpx;
   padding: 8rpx;

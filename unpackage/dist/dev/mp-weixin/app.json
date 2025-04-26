@@ -13,7 +13,10 @@
         "contactus/contactus",
         "exchange/exchange",
         "practice/practice",
-        "wrongquestion/wrongquestion"
+        "wrongquestion/wrongquestion",
+        "lastyear/lastyear",
+        "mynote/mynote",
+        "keynote/keynote"
       ]
     }
   ],
