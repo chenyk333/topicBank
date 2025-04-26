@@ -26,55 +26,68 @@
 /* 文章场景相关 */
 .content {
   background-color: #f0f0f0;
+  padding: 20rpx;
 }
 .content .top {
   background-color: white;
-  padding-bottom: 20rpx;
-}
-.content .top .search_btn {
-  height: 60rpx;
+  padding: 20rpx;
   display: flex;
-  border-radius: 50rpx;
-  margin: 20rpx;
-  align-items: center;
-  background-color: #f8f8f8;
-}
-.content .top .search_btn .inputText {
-  width: 100%;
-  font-size: 28rpx;
-}
-.content .top .search_btn .icon {
-  margin: 0 15rpx;
-  width: 45rpx;
-  height: 35rpx;
-}
-.content .top .search_btn .searchbt {
-  width: 160rpx;
-  height: 60rpx;
-  background-color: #86d7cd;
-  border-radius: 50rpx;
-  color: white;
+  flex-direction: column;
+  justify-content: center;
   text-align: center;
-  line-height: 60rpx;
-  font-size: 28rpx;
+  border-radius: 20rpx;
+  margin-bottom: 20rpx;
+}
+.content .top .code {
+  padding: 20rpx;
+}
+.content .top .btn-login {
+  margin: 0 auto;
+  width: 300rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50rpx;
+  background-color: #86d7cd;
+  color: white;
+  font-size: 36rpx;
 }
 .content .orderType {
   background-color: white;
-  display: flex;
-  justify-content: space-around;
   padding-bottom: 20rpx;
+  border-radius: 10rpx;
+  padding: 20rpx;
 }
-.content .orderType .item {
-  width: 150rpx;
-  height: 50rpx;
-  text-align: center;
+.content .orderType .exhistory {
+  font-weight: bolder;
+}
+.content .orderType .title {
+  display: flex;
+  justify-content: space-between;
+}
+.content .orderType .title .cont {
+  display: flex;
+  align-items: center;
+}
+.content .orderType .title .cont .icon {
+  width: 35rpx;
+  height: 35rpx;
+  margin-right: 10rpx;
+}
+.content .orderType .title .cont .name {
   color: gray;
 }
-.content .orderType .select {
-  border-bottom: #86d7cd 5rpx solid;
-  color: #86d7cd;
+.content .orderType .title .time {
+  margin-left: 10rpx;
+  background-color: #95efe3;
+  border-radius: 10rpx;
+  color: gray;
+  font-size: 24rpx;
+  padding: 8rpx;
+  font-weight: 200;
 }
-.content .noOrder {
+.content .orderType .noOrder {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -82,12 +95,30 @@
   position: relative;
   top: 30%;
 }
-.content .noOrder .icon {
+.content .orderType .noOrder .icon {
   width: 190rpx;
-  height: 180rpx;
+  height: 160rpx;
 }
-.content .noOrder .text {
+.content .orderType .noOrder .text {
   margin-top: 20rpx;
   font-size: 34rpx;
   color: gray;
+}
+.content .word {
+  background-color: white;
+  padding: 20rpx;
+  border-radius: 10rpx;
+  margin-top: 30rpx;
+  font-size: 28rpx;
+  line-height: 40rpx;
+}
+.content .word .title {
+  margin: 20rpx 0;
+  font-weight: bold;
+  font-size: 32rpx;
+}
+.content .word .line {
+  margin-top: 10rpx;
+  color: gray;
+  text-indent: 2em;
 }

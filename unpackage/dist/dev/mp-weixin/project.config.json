@@ -18,7 +18,7 @@
     }
   },
   "compileType": "miniprogram",
-  "libVersion": "3.8.0",
+  "libVersion": "",
   "appid": "wx52a7aeecd41f9e8e",
   "projectname": "topicBank",
   "condition": {

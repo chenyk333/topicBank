@@ -9,6 +9,13 @@
     "miniprogram": {
       "list": [
         {
+          "name": "subpkg/exchange/exchange",
+          "pathName": "subpkg/exchange/exchange",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
           "name": "subpkg/wrongquestion/wrongquestion",
           "pathName": "subpkg/wrongquestion/wrongquestion",
           "query": "",
@@ -31,5 +38,6 @@
         }
       ]
     }
-  }
+  },
+  "libVersion": "3.8.0"
 }

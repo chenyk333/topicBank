@@ -48,10 +48,10 @@
 					}
 				},
 				{
-					"path" : "order/order",
+					"path" : "exchange/exchange",
 					"style" : 
 					{
-						"navigationBarTitleText" : "我的订单"
+						"navigationBarTitleText" : "兑换码"
 					}
 				},
 				{

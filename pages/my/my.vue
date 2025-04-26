@@ -41,7 +41,7 @@
 			</view>
 			<view class="gn_title" open-type="switchTab" @click="toPage(4)">
 				<image class="icon" src="/static/images/order.png"></image>
-				<view>我的订单</view>
+				<view>兑换码</view>
 			</view>
 			<view class="gn_title" open-type="switchTab" @click="toPage(5)">
 				<image class="icon" src="/static/images/myInfo.png"></image>
@@ -154,7 +154,7 @@
 					case 4:
 						//索引为4则跳转到我的订单
 						uni.navigateTo({
-							url:'/subpkg/order/order'
+							url:'/subpkg/exchange/exchange'
 						})
 					break;
 					case 5:
