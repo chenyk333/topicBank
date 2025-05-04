@@ -94,7 +94,9 @@
 				// 此方法目前为空，可根据需求完善
 			},
 			gototickets() {
-				// 此方法目前为空，可根据需求完善
+				uni.navigateTo({
+					url:'/subpkg/exchange/exchange',
+				})
 			}
 		}
 	}
@@ -190,8 +192,8 @@
 			color: white;
 			
 			.icon{
-				width: 60px;
-				height: 30px;
+				width: 90px;
+				height: 40px;
 			}
 		}
 	}

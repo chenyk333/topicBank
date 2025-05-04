@@ -109,6 +109,6 @@
   color: white;
 }
 .content .scenic-order .scenic-order-select-right .icon {
-  width: 60px;
-  height: 30px;
+  width: 90px;
+  height: 40px;
 }
