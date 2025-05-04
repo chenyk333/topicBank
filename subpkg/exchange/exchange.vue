@@ -187,7 +187,7 @@
 					margin-left: 10rpx;
 					background-color: #95efe3;
 					border-radius: 10rpx;
-					color: gray;
+					color: white;
 					font-size: 24rpx;
 					padding: 8rpx;
 					font-weight: 200;

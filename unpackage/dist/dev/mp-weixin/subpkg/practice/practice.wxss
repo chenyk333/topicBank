@@ -43,12 +43,6 @@
   font-weight: bold;
   font-size: 30rpx;
 }
-.content .title .left .num {
-  display: flex;
-  text-align: center;
-  font-size: 25rpx;
-  color: gray;
-}
 .content .title .rigth {
   display: flex;
   font-weight: bold;
@@ -58,22 +52,15 @@
   width: 40rpx;
   height: 40rpx;
 }
-.content .buy {
-  margin-top: 20rpx;
+.content .uni-collapse-item__title-box {
   background-color: #86d7cd;
-  text-align: center;
-  border-radius: 10rpx;
+  height: 70rpx;
   color: white;
-  height: 80rpx;
-  line-height: 80rpx;
-}
-.content .uni-collapse-item__title-text {
-  margin: 20rpx 0;
   font-weight: bold;
   font-size: 32rpx;
 }
 .content .topic {
-  margin: 20rpx 0;
+  margin: 10rpx 0;
 }
 .content .topic .top {
   display: flex;

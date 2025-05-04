@@ -6,27 +6,27 @@
 		<!-- 顶部轮播图区域 -->
 		<swiper class="lunbo" autoplay interval=2000>
 			<!-- 循环推荐景点数组 -->
-			<swiper-item class="item" v-for="(item,i) in lunbo" :key="i"  @click="toInfo(item.id)">
+			<swiper-item class="item" v-for="(item,i) in course" :key="i"  @click="toInfo(item.id)">
 				<!-- 景点图片 -->
 				<image class="topimg" mode="aspectFill" :src="item.imgUrl"/>
 				<!-- <image class="topimg" mode="aspectFill" :src="item.cover"/> -->
 			</swiper-item>
 		</swiper>
 		
-		<view class="notice">
+		<view class="notice" @click="toIntroduce()">
 			<image class="icon" src="/static/images/notice.png"></image>
-			<view class="text">1.广西高校教资刷题小程序-松鼠题库使用介绍</view>
+			<view class="text">广西高校教资刷题小程序-松鼠题库使用介绍</view>
 		</view>
 		
 		<view class="days">
 			<view class="position">
 				<view class="left">
 					<image src="/static/images/postion.png" style="width: 40rpx;height: 40rpx;"></image>
-					<view>教师资格理论考试</view>
+					<view>教资理论考试</view>
 				</view>
 				
-				<view class="rigth">
-					<view>广西-高等教育心理学</view>
+				<view class="rigth"  @click="toggle('bottom')">
+					<view>{{navigation[navigationID].name}}</view>
 					<image src="/static/images/change.png" style="width: 35rpx;height: 35rpx;margin-left: 8rpx;"></image>
 				</view>
 			</view>
@@ -80,15 +80,18 @@
 					<view>{{ item.name }}</view>
 					<view class="price">
 						<!-- 课程价格 -->
-						<view>￥{{ item.price }}</view>
+						<image class="icon" src="/static/images/推荐.png"></image>
 						<view class="buy">
-							立即购买
+							查看详情
 						</view>
 					</view>
 				</view>
 			</view>
 		</view>
 		
+		<uni-popup ref="popup" borderRadius="20rpx 20rpx 0 0" background-color="#fff">
+			<options navigationID=navigationID :list="navigation" @ChangeNavigationID="handle" v-on:closeTC='closeTC()'></options>
+		</uni-popup>
 	</view>
 </template>
 
@@ -96,28 +99,56 @@
 	export default {
 		data() {
 			return {
-				lunbo: [
-					{
-						id:'1',
-						imgUrl:'/static/images/lunbo1.jpg'
-					},
-					{
-						id:'2',
-						imgUrl:'/static/images/lunbo2.jpg'
-					}
-				],
+				navigationID:0,
+				navigation:this.$store.state.navigation,
 				course:[
 					{
 						id:'1',
-						name:"广西-高等心理教育",
-						price:"25.00",
-						imgUrl:"/static/images/course.jpg"
+						imgUrl:"/static/images/lunbo1.jpg",
+						introduce:"自2015～2023年9年内广西高校教师资格理论考试复习备考中，师圆教育编写的复习资料，考生几乎人手一套。考点命中率100%，无疑，这是最权威、最靠谱、最值得信赖的备考资料。",
+						title:'广西-高等心理教育',
+						chapters:[
+							{	
+								id:"0",
+								name:'第一章 高等教育学研究的基本内容',
+								state:'未解锁',
+								total:'0/54',
+							},{
+								id:"1",
+								name:'第一章 高等教育学研究的基本内容',
+								state:'未解锁',
+								total:'0/54',
+							},{
+								id:"2",
+								name:'第一章 高等教育学研究的基本内容',
+								state:'未解锁',
+								total:'0/54',
+							},
+						]
 					},
 					{
 						id:'1',
-						name:"广西-高等心理教育",
-						price:"25.00",
-						imgUrl:"/static/images/course.jpg"
+						imgUrl:"/static/images/lunbo1.jpg",
+						introduce:"自2015～2023年9年内广西高校教师资格理论考试复习备考中，师圆教育编写的复习资料，考生几乎人手一套。考点命中率100%，无疑，这是最权威、最靠谱、最值得信赖的备考资料。",
+						title:'广西-高等心理教育',
+						chapters:[
+							{	
+								id:"0",
+								name:'第一章 高等教育学研究的基本内容',
+								state:'未解锁',
+								total:'0/54',
+							},{
+								id:"1",
+								name:'第一章 高等教育学研究的基本内容',
+								state:'未解锁',
+								total:'0/54',
+							},{
+								id:"2",
+								name:'第一章 高等教育学研究的基本内容',
+								state:'未解锁',
+								total:'0/54',
+							},
+						]
 					}
 				]
 			}
@@ -130,12 +161,30 @@
 			this.$store.state.pheight = uni.getSystemInfoSync().windowHeight
 		},
 		methods: {
-			toPage(num){
+			closeTC(){
+				this.$refs.popup.close()
+			},
+			toIntroduce(){
+				uni.navigateTo({
+					url:'/subpkg/introduce/introduce',
+				})
+			},
+			toInfo(id){
+				uni.navigateTo({
+					url:'/subpkg/topicinfo/topicinfo',
+				})
+			},
+			//打开订单详情弹窗
+			toggle(type) {
+				this.type = type
+				// open 方法传入参数 等同在 uni-popup 组件上绑定 type属性
+				this.$refs.popup.open(type)
 				
-				//判断是否登陆，如果未登录则跳转至登陆页
-				/* if(this.is_denglu === 0) return uni.navigateTo({
-					url:'/subpkg/login/login'
-				}) */
+			},
+			handle(data){
+				this.navigationID = data.navigationID
+			},
+			toPage(num){
 				
 				//判断传进来的索引值
 				switch(num){
@@ -166,7 +215,7 @@
 					case 4:
 						//索引为4则跳转到狂背四件套
 						uni.navigateTo({
-							url:'/subpkg/order/order'
+							url:'/subpkg/memory/memory'
 						})
 					break;
 					case 5:
@@ -362,7 +411,10 @@
 						justify-content: space-between;
 						color: #d81e06;
 						align-items: center;
-						
+						.icon{
+							width: 100rpx;
+							height: 40rpx;
+						}
 						.buy{
 							display: flex;
 							align-items: center;

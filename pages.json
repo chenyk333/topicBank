@@ -88,6 +88,55 @@
 					{
 						"navigationBarTitleText" : "考点精析"
 					}
+				},
+				{
+					"path" : "introduce/introduce",
+					"style" : 
+					{
+						"navigationBarTitleText" : "使用介绍"
+					}
+				},
+				{
+					"path" : "memory/memory",
+					"style" : 
+					{
+						"navigationBarTitleText" : "狂背四卷套"
+					}
+				},
+				{
+					"path" : "keyinfo/keyinfo",
+					"style" : 
+					{
+						"navigationBarTitleText" : "考点精析详情"
+					}
+				},
+				{
+					"path" : "topicinfo/topicinfo",
+					"style" : 
+					{
+						"navigationBarTitleText" : "题库详情"
+					}
+				},
+				{
+					"path" : "collect/collect",
+					"style" : 
+					{
+						"navigationBarTitleText" : "我的收藏"
+					}
+				},
+				{
+					"path" : "myerror/myerror",
+					"style" : 
+					{
+						"navigationBarTitleText" : "我的错题"
+					}
+				},
+				{
+					"path" : "answer/answer",
+					"style" : 
+					{
+						"navigationBarTitleText" : "答题页面"
+					}
 				}
 			]
 		}

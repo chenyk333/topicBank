@@ -16,7 +16,14 @@
         "wrongquestion/wrongquestion",
         "lastyear/lastyear",
         "mynote/mynote",
-        "keynote/keynote"
+        "keynote/keynote",
+        "introduce/introduce",
+        "memory/memory",
+        "keyinfo/keyinfo",
+        "topicinfo/topicinfo",
+        "collect/collect",
+        "myerror/myerror",
+        "answer/answer"
       ]
     }
   ],

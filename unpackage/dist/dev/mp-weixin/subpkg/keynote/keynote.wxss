@@ -25,81 +25,53 @@
 /* 透明度 */
 /* 文章场景相关 */
 .content {
-  background-color: #f0f0f0;
-}
-.content ::-webkit-scrollbar {
-  display: none;
-  width: 0 !important;
-  height: 0 !important;
-  -webkit-appearance: none;
-  background: transparent;
-}
-.content .maxtop .orderType {
-  margin-top: 20rpx;
-  background-color: white;
-  display: flex;
-  justify-content: space-around;
-  padding-bottom: 20rpx;
-}
-.content .maxtop .orderType .scroll {
-  white-space: nowrap;
-}
-.content .maxtop .orderType .scroll .item {
-  padding: 15rpx 0;
-  margin: 10rpx 20rpx;
-  display: inline-block;
-  text-align: center;
-  color: gray;
-}
-.content .maxtop .orderType .select {
-  border-bottom: #86d7cd 5rpx solid;
-  color: #86d7cd;
-}
-.content .maxtop .topic {
-  margin: 20rpx;
   padding: 20rpx;
-  background-color: white;
-  border-radius: 10rpx;
-  display: flex;
-  justify-content: space-between;
 }
-.content .maxtop .topic .top {
+.content .title {
   margin-bottom: 10rpx;
-}
-.content .maxtop .topic .top .icon {
-  width: 35rpx;
-  height: 35rpx;
-  margin-right: 10rpx;
-}
-.content .maxtop .topic .top .title {
   display: flex;
-  align-items: center;
-}
-.content .maxtop .topic .quick {
-  width: 100rpx;
-  height: 100rpx;
-}
-.content .maxtop .topic .bottom {
-  margin-top: 10rpx;
-  display: flex;
-  color: gray;
   justify-content: space-between;
-  font-size: 26rpx;
-}
-.content .maxtop .noOrder {
-  display: flex;
-  flex-direction: column;
   align-items: center;
+}
+.content .title .left {
+  display: flex;
   justify-content: center;
-  position: relative;
-  top: 30%;
+  text-align: center;
+  height: 50rpx;
+  line-height: 50rpx;
 }
-.content .maxtop .noOrder .icon {
-  width: 190rpx;
-  height: 160rpx;
+.content .title .left .name {
+  font-weight: bold;
+  font-size: 30rpx;
 }
-.content .maxtop .noOrder .text {
-  margin-top: 20rpx;
-  font-size: 34rpx;
+.content .title .left .num {
+  display: flex;
+  text-align: center;
+  font-size: 25rpx;
   color: gray;
+}
+.content .title .rigth {
+  display: flex;
+  font-weight: bold;
+  font-size: 30rpx;
+}
+.content .title .rigth .icon {
+  width: 30rpx;
+  height: 30rpx;
+}
+.content .topic {
+  margin-bottom: 20rpx;
+}
+.content .topic .top {
+  background-color: #86d7cd;
+  padding: 20rpx;
+  border-radius: 10rpx;
+  justify-content: space-between;
+  margin-bottom: 10rpx;
+  color: white;
+}
+.content .topic .top .icon {
+  width: 37rpx;
+  height: 37rpx;
+  margin-right: 10rpx;
 }

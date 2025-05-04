@@ -2,6 +2,8 @@
   "navigationBarTitleText": "章节练习",
   "usingComponents": {
     "uni-collapse": "/uni_modules/uni-collapse/components/uni-collapse/uni-collapse",
-    "uni-collapse-item": "/uni_modules/uni-collapse/components/uni-collapse-item/uni-collapse-item"
+    "uni-collapse-item": "/uni_modules/uni-collapse/components/uni-collapse-item/uni-collapse-item",
+    "uni-popup": "/uni_modules/uni-popup/components/uni-popup/uni-popup",
+    "options": "/components/options/options"
   }
 }

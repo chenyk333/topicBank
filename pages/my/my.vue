@@ -23,7 +23,7 @@
 			<!-- 我的题库 -->
 			<view class="collect" @click="toPage(1)">
 				<image class="collectImg" src="/static/images/topic.png"></image>
-				我的题库
+				我的笔记
 			</view>
 			
 			<!-- 我的收藏 -->
@@ -126,29 +126,29 @@
 			toPage(dz){
 				
 				//判断是否登陆，如果未登录则跳转至登陆页
-				/* if(this.is_denglu === 0) return uni.navigateTo({
-					url:'/subpkg/login/login'
-				}) */
+				// if(this.is_denglu === 0) return uni.navigateTo({
+				// 	url:'/subpkg/login/login'
+				// })
 				
 				//判断传进来的索引值
 				switch(dz){
 					case 0: break;
 					case 1:
-						//索引为1则跳转到我的题库
+						//索引为1则跳转到我的笔记
 						uni.navigateTo({
-							url:'/subpkg/mycollect/mycollect',
+							url:'/subpkg/mynote/mynote',
 						})
 					break;
 					case 2:
 						//索引为2则跳转到我的收藏
 						uni.navigateTo({
-							url:'/subpkg/broswerhistory/broswerhistory'
+							url:'/subpkg/collect/collect'
 						})
 					break;
 					case 3:
 						//索引为3则跳转到我的错题
 						uni.navigateTo({
-							url:'/subpkg/enrollrecord/enrollrecord'
+							url:'/subpkg/myerror/myerror'
 						})
 					break;	
 					case 4:

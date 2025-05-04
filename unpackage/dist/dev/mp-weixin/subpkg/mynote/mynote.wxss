@@ -80,8 +80,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  position: relative;
-  top: 30%;
+  margin-top: 50rpx;
 }
 .content .maxtop .noOrder .icon {
   width: 190rpx;

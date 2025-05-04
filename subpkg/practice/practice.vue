@@ -2,19 +2,16 @@
 	<view class="content" :style="{height:bghigth+'px'}">
 		<view class="title">
 			<view class="left">
-				<view class="name">广西-高校教师职业道德修养</view>
-				<view class="num">(共463道题)</view>
+				<view class="name">{{navigation[navigationID].name}}</view>
 			</view>
-			<view class="rigth">
-				<image class="icon" src="/static/images/change.png"></image>
+			<view class="rigth"  @click="toggle('bottom')">
+				<image src="/static/images/change.png" style="width: 35rpx;height: 35rpx;margin-left: 8rpx;"></image>
 			</view>
 		</view>
-		<view class="buy">
-			购买章节
-		</view>
+
 		<uni-collapse>
-			<uni-collapse-item :open="true" :title="item.title" v-for="(item, index) in topicList" :key="index" thumb="/static/images/daypotic.png">
-					<view class="topic" v-for="(chapter, i) in item.chapters" :key="i">
+			<uni-collapse-item :open="true" :title="item.title" v-for="(item, index) in topicList" :key="index" thumb="/static/images/daypotic.png" title-border="none">
+					<view class="topic" v-for="(chapter, i) in item.chapters" :key="i" @click="toAnswer(chapter.id)">
 						<view class="top">
 							<veiw class="title">
 								<view class="name">{{chapter.name}}</view>
@@ -24,7 +21,6 @@
 						</view>
 						<progress percent="30" activeColor="#86d7cd" stroke-width="6" border-radius="20" />
 						<view class="bottom">
-							<view>答题时长：{{chapter.answeringTime}}</view>
 							<view>总题量：{{chapter.total}}</view>
 							<view>错误：{{chapter.error}}</view>
 							<view>正确：{{chapter.correct}}</view>
@@ -33,6 +29,9 @@
 			</uni-collapse-item>
 		</uni-collapse>
 		
+		<uni-popup ref="popup" borderRadius="20rpx 20rpx 0 0" background-color="#fff">
+			<options navigationID=navigationID :list="navigation"  @ChangeNavigationID="handle" v-on:closeTC='closeTC()'></options>
+		</uni-popup>
 	</view>
 </template>
 
@@ -40,15 +39,17 @@
 	export default {
 		data() {
 			return {
+				navigationID:0,
+				navigation:this.$store.state.navigation,
 				bghigth:0,
 				topicList:[
 					{
 						title:'2025版题库',
 						chapters:[
 							{
+								id:"0",
 								name:'第一章 高校教师职业道德的基础',
 								state:'未解锁',
-								answeringTime:0.2,
 								total:'0/54',
 								correct:'0/54',
 								error:'0/54'
@@ -60,7 +61,25 @@
 		},onShow() {
 			//获取页面高度赋值给this.bghigth
 			this.bghigth = this.$store.state.pheight
-		},
+		},methods:{
+			toggle(type) {
+				this.type = type
+				// open 方法传入参数 等同在 uni-popup 组件上绑定 type属性
+				this.$refs.popup.open(type)
+				
+			},
+			handle(data){
+				this.navigationID = data.navigationID
+			},
+			closeTC(){
+				this.$refs.popup.close()
+			},
+			toAnswer(id){
+				uni.navigateTo({
+					url:'/subpkg/answer/answer',
+				})
+			}
+		}
 	}
 </script>
 
@@ -82,12 +101,6 @@
 				font-weight: bold;
 				font-size: 30rpx;
 			}
-			.num{
-				display: flex;
-				text-align: center;
-				font-size: 25rpx;
-				color: gray;
-			}
 		}
 		.rigth{
 			display: flex;
@@ -101,23 +114,15 @@
 		}
 	}
 	
-	.buy{
-		margin-top: 20rpx;
+	.uni-collapse-item__title-box{
 		background-color: #86d7cd;
-		text-align: center;
-		border-radius: 10rpx;
+		height: 70rpx;
 		color: white;
-		height: 80rpx;
-		line-height: 80rpx;
-	}
-	
-	.uni-collapse-item__title-text{
-		margin: 20rpx 0;
 		font-weight: bold;
 		font-size: 32rpx;
 	}
 	.topic{
-		margin: 20rpx 0;
+		margin: 10rpx 0;
 		.top{
 			display: flex;
 			align-items: center;

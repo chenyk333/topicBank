@@ -6,14 +6,14 @@
 				<view class="item" :class="[item.id===active?'select':'']" v-for="(item,i) in question" :key="i" @click="orderChange(item.id)" >{{ item.name }}</view>
 			</view>
 			
-			<view class="topic">
+			<view class="topic" v-for="(item,i) in noteList">
 				<view class="top">
 					<veiw class="title">
 						<image class="icon" src="/static/images/daypotic.png"></image>
-						<view class="name">社会道德包括（）</view>
+						<view class="name">{{item.name}}</view>
 					</veiw>
 					<view class="bottom">
-						来源与：章节练习
+						来源与：{{item.origin}}
 					</view>
 				</view>
 				<image class="quick" src="/static/images/quick.png"></image>
@@ -53,7 +53,13 @@
 						name:'填空题'
 					},
 				],
-				noteList:[]
+				noteList:[
+					{	
+						id:"0",
+						name:"社会道德包括（）",
+						origin:"章节练习"
+					}
+				]
 			};
 		},
 		onShow() {
@@ -143,8 +149,7 @@
 			flex-direction: column;
 			align-items: center;
 			justify-content: center;
-			position: relative;
-			top: 30%;
+			margin-top: 50rpx;
 			
 			.icon{
 				width: 190rpx;

@@ -9,7 +9,7 @@
 						<view class="text">18776970088</view>
 					</view>
 				</view>
-				<view class="copyContent">复制内容</view>
+				<view class="copyContent" @click="copyToClipboard()">复制内容</view>
 			</view>
 			
 			<view class="information">
@@ -20,7 +20,7 @@
 						<view class="text">18776970088</view>
 					</view>
 				</view>
-				<view class="copyContent">复制内容</view>
+				<view class="copyContent" @click="copyToClipboard()">复制内容</view>
 			</view>
 			
 			<view class="information">
@@ -31,7 +31,7 @@
 						<view class="text">18776970088</view>
 					</view>
 				</view>
-				<view class="copyContent">复制内容</view>
+				<view class="copyContent" @click="copyToClipboard()">复制内容</view>
 			</view>
 		</view>
 		
@@ -53,6 +53,25 @@
 		methods:{
 			toBack(){
 				uni.navigateBack()
+			},
+			copyToClipboard() {
+			  uni.setClipboardData({
+				data: "18776970088", // 要复制的内容
+				success: function () {
+				  uni.showToast({
+					title: '复制成功',
+					icon: 'success',
+					duration: 2000
+				  });
+				},
+				fail: function () {
+				  uni.showToast({
+					title: '复制失败',
+					icon: 'none',
+					duration: 2000
+				  });
+				}
+			  });
 			}
 		}
 	}

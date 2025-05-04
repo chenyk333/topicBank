@@ -184,6 +184,10 @@
   color: #d81e06;
   align-items: center;
 }
+.content .scenicList .scenic .scenic-title .price .icon {
+  width: 100rpx;
+  height: 40rpx;
+}
 .content .scenicList .scenic .scenic-title .price .buy {
   display: flex;
   align-items: center;
