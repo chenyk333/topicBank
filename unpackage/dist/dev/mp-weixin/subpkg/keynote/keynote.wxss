@@ -28,7 +28,6 @@
   padding: 20rpx;
 }
 .content .title {
-  margin-bottom: 10rpx;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -44,34 +43,66 @@
   font-weight: bold;
   font-size: 30rpx;
 }
-.content .title .left .num {
-  display: flex;
-  text-align: center;
-  font-size: 25rpx;
-  color: gray;
-}
 .content .title .rigth {
   display: flex;
   font-weight: bold;
   font-size: 30rpx;
 }
 .content .title .rigth .icon {
-  width: 30rpx;
-  height: 30rpx;
+  width: 40rpx;
+  height: 40rpx;
+}
+.content .no-data {
+  font-size: 32rpx;
+  margin-top: 20rpx;
+  text-align: center;
+  font-weight: bold;
+}
+.content .no-data .no-data-image {
+  width: 100%;
+}
+.content .uni-collapse-item__title-wrap {
+  margin: 20rpx 0;
+  height: 70rpx;
+  background-color: #86d7cd;
+  line-height: 70rpx;
+  color: white;
+  border-radius: 10rpx;
+  padding: 0 20rpx;
 }
 .content .topic {
-  margin-bottom: 20rpx;
+  margin: 8rpx 0;
 }
 .content .topic .top {
-  background-color: #86d7cd;
-  padding: 20rpx;
-  border-radius: 10rpx;
-  justify-content: space-between;
+  display: flex;
+  align-items: center;
   margin-bottom: 10rpx;
-  color: white;
 }
 .content .topic .top .icon {
   width: 37rpx;
   height: 37rpx;
   margin-right: 10rpx;
+}
+.content .topic .top .quick {
+  width: 50rpx;
+  height: 50rpx;
+}
+.content .topic .top .title {
+  font-weight: bold;
+}
+.content .topic .top .title .state {
+  margin-left: 20rpx;
+  background-color: #95efe3;
+  border-radius: 10rpx;
+  color: white;
+  font-size: 24rpx;
+  padding: 8rpx;
+  font-weight: 200;
+}
+.content .topic .bottom {
+  margin-top: 10rpx;
+  display: flex;
+  color: gray;
+  justify-content: space-between;
+  font-size: 26rpx;
 }

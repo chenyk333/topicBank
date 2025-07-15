@@ -6,10 +6,10 @@
 					<image class="icon" src="/static/images/wachat.png"></image>
 					<view class="info">
 						<view class="title">微信客服</view>
-						<view class="text">18776970088</view>
+						<view class="text">{{lxfs.wx}}</view>
 					</view>
 				</view>
-				<view class="copyContent" @click="copyToClipboard()">复制内容</view>
+				<view class="copyContent" @click="copyToClipboard(lxfs.wx)">复制内容</view>
 			</view>
 			
 			<view class="information">
@@ -17,10 +17,10 @@
 					<image class="icon" src="/static/images/qq.png"></image>
 					<view class="info">
 						<view class="title">QQ客服</view>
-						<view class="text">18776970088</view>
+						<view class="text">{{lxfs.qq}}</view>
 					</view>
 				</view>
-				<view class="copyContent" @click="copyToClipboard()">复制内容</view>
+				<view class="copyContent" @click="copyToClipboard(lxfs.qq)">复制内容</view>
 			</view>
 			
 			<view class="information">
@@ -28,10 +28,10 @@
 				    <image class="icon" src="/static/images/phone.png"></image>
 					<view class="info">
 						<view class="title">紧急联系</view>
-						<view class="text">18776970088</view>
+						<view class="text">{{lxfs.wx}}</view>
 					</view>
 				</view>
-				<view class="copyContent" @click="copyToClipboard()">复制内容</view>
+				<view class="copyContent" @click="copyToClipboard(lxfs.wx)">复制内容</view>
 			</view>
 		</view>
 		
@@ -44,6 +44,10 @@
 		data() {
 			return {
 				height:0,
+				lxfs:{
+					wx:'17758656562',
+					qq:'2864528155'
+				}
 			};
 		},
 		onLoad() {
@@ -54,9 +58,9 @@
 			toBack(){
 				uni.navigateBack()
 			},
-			copyToClipboard() {
+			copyToClipboard(info) {
 			  uni.setClipboardData({
-				data: "18776970088", // 要复制的内容
+				data: info, // 要复制的内容
 				success: function () {
 				  uni.showToast({
 					title: '复制成功',

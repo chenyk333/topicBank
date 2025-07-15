@@ -44,6 +44,13 @@
   font-weight: bolder;
   padding-top: 20rpx;
 }
+.content .info .maxtitlei {
+  margin: 0 20rpx;
+  font-size: 36rpx;
+  font-weight: bolder;
+  padding-top: 20rpx;
+  color: #f70000;
+}
 .content .info .introduce {
   padding: 20rpx;
   color: gray;
@@ -82,7 +89,8 @@
   margin: 0;
   line-height: 20px;
 }
-.content .scenic-order .scenic-order-select-right, .content .scenic-order .scenic-order-select-left {
+.content .scenic-order .scenic-order-select-right,
+.content .scenic-order .scenic-order-select-left {
   width: 120px;
   height: 50px;
   background-color: #e7e7e7;
@@ -91,7 +99,8 @@
   align-items: center;
   justify-content: center;
 }
-.content .scenic-order .scenic-order-select-right .icon-text, .content .scenic-order .scenic-order-select-left .icon-text {
+.content .scenic-order .scenic-order-select-right .icon-text,
+.content .scenic-order .scenic-order-select-left .icon-text {
   font-size: 12px;
 }
 .content .scenic-order .scenic-order-select-left {

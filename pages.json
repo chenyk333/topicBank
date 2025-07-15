@@ -104,13 +104,6 @@
 					}
 				},
 				{
-					"path" : "keyinfo/keyinfo",
-					"style" : 
-					{
-						"navigationBarTitleText" : "考点精析详情"
-					}
-				},
-				{
 					"path" : "topicinfo/topicinfo",
 					"style" : 
 					{

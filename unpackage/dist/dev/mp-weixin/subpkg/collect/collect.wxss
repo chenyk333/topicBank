@@ -26,6 +26,7 @@
 /* 文章场景相关 */
 .content {
   background-color: #f0f0f0;
+  padding-bottom: 20rpx;
 }
 .content .maxtop .orderType {
   margin-top: 20rpx;
@@ -50,9 +51,9 @@
   background-color: white;
   border-radius: 10rpx;
   display: flex;
-  justify-content: space-between;
 }
 .content .maxtop .topic .top {
+  width: 100%;
   margin-bottom: 10rpx;
 }
 .content .maxtop .topic .top .icon {
@@ -70,10 +71,40 @@
 }
 .content .maxtop .topic .bottom {
   margin-top: 10rpx;
-  display: flex;
   color: gray;
-  justify-content: space-between;
   font-size: 26rpx;
+  flex-direction: column;
+}
+.content .maxtop .topic .bottom .b-item {
+  margin-top: 20rpx;
+}
+.content .maxtop .topic .bottom .b-item.selected {
+  background-color: #86d7cd;
+  color: white;
+  padding: 10rpx;
+  border-radius: 10rpx;
+}
+.content .maxtop .topic .bottom .b-item.gray {
+  background-color: #f0f0f0;
+  color: black;
+  padding: 10rpx;
+  border-radius: 10rpx;
+}
+.content .maxtop .topic .bottom .note-actions {
+  display: flex;
+  justify-content: center;
+  gap: 20rpx;
+  margin-top: 20rpx;
+}
+.content .maxtop .topic .bottom .delete-btn {
+  padding: 15rpx;
+  border-radius: 8rpx;
+  background-color: #dc3545;
+  color: white;
+  font-size: 26rpx;
+  border: none;
+  display: flex;
+  justify-content: center;
 }
 .content .maxtop .noOrder {
   display: flex;
@@ -81,10 +112,6 @@
   align-items: center;
   justify-content: center;
   margin-top: 50rpx;
-}
-.content .maxtop .noOrder .icon {
-  width: 190rpx;
-  height: 160rpx;
 }
 .content .maxtop .noOrder .text {
   margin-top: 20rpx;

@@ -4,7 +4,8 @@
 			<view class="comtitle">选择科目</view>
 		</view>
 		<view class="optionBottom">
-			<view :class="'comitem '+[nvid === i ? 'check':'']" v-for="(item,i) in list" @click="change(item.id)">{{item.name}}</view>
+			
+			<view :class="'comitem '+[nvid === (i+1) ? 'check':'']" v-for="(item,i) in list" @click="change(item.id)">{{item.title}}</view>
 		</view>
 	</view>
 </template>
@@ -16,15 +17,15 @@
 		name:"options",
 		data() {
 			return {
-				nvid:this.navigationID
+				nvid:this.subjectId
 			};
 		},props:{
-			navigationID:Number,
+			subjectId:Number,
 			list:Array
 		},methods:{
 			change(id){
 				this.nvid = id
-				this.$emit('ChangeNavigationID', { navigationID: id });
+				this.$emit('ChangesubjectId', { subjectId: id });
 				this.$emit('closeTC')
 			}
 		}

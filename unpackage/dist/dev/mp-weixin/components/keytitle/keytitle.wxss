@@ -24,30 +24,33 @@
 /* 垂直间距 */
 /* 透明度 */
 /* 文章场景相关 */
-.top {
+.keytitle-container {
   display: flex;
   align-items: center;
-  margin-bottom: 10rpx;
+  width: 100%;
+  height: 100%;
+  padding: 0;
 }
-.top .icon {
-  width: 37rpx;
-  height: 37rpx;
-  margin-right: 10rpx;
+.keytitle-container .rating-section {
+  flex-shrink: 0;
+  margin-right: 12rpx;
 }
-.top .quick {
-  width: 50rpx;
-  height: 50rpx;
+.keytitle-container .rating-section  .uni-rate .uni-rate__icon {
+  margin-right: 2rpx !important;
+  font-size: 20rpx !important;
 }
-.top .title {
-  font-size: 26rpx;
+.keytitle-container .title-section {
+  flex: 1;
+  min-width: 0;
+}
+.keytitle-container .title-section .name {
+  font-size: 28rpx;
   font-weight: bold;
-}
-.top .title .state {
-  margin-left: 20rpx;
-  background-color: #95efe3;
-  border-radius: 10rpx;
   color: white;
-  font-size: 24rpx;
-  padding: 8rpx;
-  font-weight: 200;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  width: 100%;
+  line-height: 1.2;
 }

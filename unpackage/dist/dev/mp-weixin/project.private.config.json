@@ -9,6 +9,20 @@
     "miniprogram": {
       "list": [
         {
+          "name": "subpkg/practice/practice",
+          "pathName": "subpkg/practice/practice",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
+          "name": "subpkg/login/login",
+          "pathName": "subpkg/login/login",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
           "name": "subpkg/exchange/exchange",
           "pathName": "subpkg/exchange/exchange",
           "query": "",
@@ -39,5 +53,5 @@
       ]
     }
   },
-  "libVersion": "3.8.3"
+  "libVersion": "3.8.9"
 }

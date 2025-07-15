@@ -40,6 +40,9 @@
 }
 .content .top .code {
   padding: 20rpx;
+  border: 2rpx solid #d3d3d3;
+  border-radius: 10rpx;
+  margin-bottom: 15rpx;
 }
 .content .top .btn-login {
   margin: 0 auto;
@@ -61,6 +64,8 @@
 }
 .content .orderType .exhistory {
   font-weight: bolder;
+  text-align: center;
+  margin-bottom: 20rpx;
 }
 .content .orderType .title {
   display: flex;
@@ -76,16 +81,15 @@
   margin-right: 10rpx;
 }
 .content .orderType .title .cont .name {
-  color: gray;
+  color: red;
+  font-weight: bolder;
 }
 .content .orderType .title .time {
   margin-left: 10rpx;
-  background-color: #95efe3;
   border-radius: 10rpx;
-  color: white;
-  font-size: 24rpx;
   padding: 8rpx;
-  font-weight: 200;
+  color: red;
+  font-weight: bolder;
 }
 .content .orderType .noOrder {
   display: flex;
