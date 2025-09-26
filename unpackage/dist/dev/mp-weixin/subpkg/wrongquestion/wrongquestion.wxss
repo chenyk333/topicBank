@@ -85,6 +85,12 @@
   padding: 10rpx;
   border-radius: 10rpx;
 }
+.content .topic .bottom .b-item.error {
+  color: white;
+  padding: 10rpx;
+  border-radius: 10rpx;
+  background-color: #dc3545;
+}
 .content .topic .bottom .note-actions {
   display: flex;
   justify-content: center;

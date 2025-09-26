@@ -5,22 +5,33 @@
     <!-- 顶部搜索区域 -->
     <view class="top">
       <input class="code"
-			 v-model="code"
+             v-model="code"
              placeholder="请输入兑换码" />
-      <view class="btn-login" @click="exChange()">立即兑换</view>
+      <view class="btn-login"
+            @click="exChange()">立即兑换</view>
     </view>
     <!-- 订单类型 -->
     <view class="orderType">
       <view class="exhistory">兑换记录</view>
-      <veiw class="title"
-            v-if="exChangeList.length != 0"
-            v-for="(item, index) in exChangeList"
-            :key="index">
-        <view class="cont">
-          <view class="name">{{item.subjectTitle}}</view>
+      <view v-if="exChangeList.length != 0">
+        <view class="exchange-card"
+              v-for="(item, index) in exChangeList"
+              :key="index">
+          <view class="card-header">
+            <view class="subject-title">{{item.subjectTitle}}</view>
+            <view class="status-tag"
+                  :class="item.status === '可用' ? 'active' : 'expired'">{{ item.status }}</view>
+          </view>
+          <view class="card-body">
+            <view class="label">兑换时间：</view>
+            <view class="value">{{item.exTime}}</view>
+          </view>
+          <view class="card-body">
+            <view class="label">有效期截止：</view>
+            <view class="value">{{item.validTime}}</view>
+          </view>
         </view>
-        <view class="time">{{item.exTime}}</view>
-      </veiw>
+      </view>
       <!-- 如果用户没有订单则显示以下提示 -->
       <view class="noOrder"
             v-if="exChangeList.length === 0">
@@ -33,7 +44,7 @@
     <view class="word">
       <view class="title">兑换问题说明</view>
       <view class="title">1.刷题系统有时间限制吗?</view>
-      <view class="line">题库升级更新需要加钱吗?购买后可以用兑换码激活题库/押题，免费更新、免费升级，可以清除记录，反复刷题。</view>
+      <view class="line">兑换码有效期截止到本次理论考试结束。</view>
       <view class="title">2.题库是否会更新，什么时候更新?</view>
       <view class="line">是的，题库会持续更新的。如果考试大纲或者教材有变化，我们都会第一时间更新;同时新的题目是自动实时更新到题库的。</view>
       <view class="title">3.下单后多久可以发货，发货后还能退款吗?</view>
@@ -53,17 +64,18 @@ export default {
       //用户信息
       userInfo: '',
       exChangeList: [],
-	  code:'',
-	  query:{
-		userWxid:'',
-		code:''
-	  }
+      code: '',
+      query: {
+        userWxid: '',
+        code: ''
+      },
+      endTimeList: []
     };
   },
   //页面加载的时候调用
   onLoad () {
     //获取手机屏幕的高度赋值给winHeight
-    this.winHeight = this.$store.state.pheight
+    this.winHeight = uni.getSystemInfoSync().windowHeight
   },
   //页面显示时调用
   onShow () {
@@ -72,12 +84,66 @@ export default {
   }, methods: {
     async getExchange () {
       try {
-		this.query.userWxid = this.$store.state.userInfo.user_wxid
-		this.query.code = ''
-        const exList = await this.$store.dispatch('getexChangeList',this.query);
-        console.log('回答列表:', exList);
+        this.query.userWxid = this.$store.state.userInfo.user_wxid
+        this.query.code = ''
+        const exList = await this.$store.dispatch('getexChangeList', this.query);
+        exList.forEach(item => {
+          item.exTime = this.HandelTime(item.exTime);
+          item.validTime = this.HandelTime(item.validTime);
+          if (new Date() > new Date(item.validTime)) {
+            item.status = '已过期';
+          } else {
+            item.status = '可用';
+          }
+        });
+        console.log('兑换列表:', exList);
         this.$store.commit("updateexChangeList", exList)
         this.exChangeList = exList
+      } catch (error) {
+        console.error('获取兑换列表失败:', error);
+        uni.showToast({
+          title: '获取兑换列表失败',
+          icon: 'none'
+        });
+      }
+    },
+    async exChange () {
+      try {
+        this.query.userWxid = ''
+        this.query.code = this.code
+        const exList = await this.$store.dispatch('getexChangeList', this.query);
+		console.log(exList)
+        if (exList[0].userWxid) {
+          return uni.showToast({
+            title: '该兑换码已被使用',
+            icon: 'none'
+          });
+        } else {
+          if (this.$store.state.exChangeList.find(item => (item.subjectId === exList[0].subjectId && item.status === '可用'))) {
+            return uni.showToast({
+              title: '您已兑换过该科目',
+              icon: 'none'
+            });
+          }
+          let exItem = {
+			id: exList[0].id,
+            userWxid: this.$store.state.userInfo.user_wxid,
+            subjectId: exList[0].subjectId,
+            code: exList[0].code,
+            exTime: new Date().toISOString(),
+            status: '可用',
+			validTime: exList[0].validTime
+          }
+          await this.$store.dispatch('updateExchangeItem', exItem);
+          uni.showToast({
+            title: '兑换成功',
+            icon: 'none'
+          });
+          // 重新加载列表
+          this.getExchange();
+        }
+
+        console.log('查询结果:', exList);
       } catch (error) {
         console.error('获取回答列表失败:', error);
         uni.showToast({
@@ -85,49 +151,16 @@ export default {
           icon: 'none'
         });
       }
-    },
-	async exChange(){
-	   try {
-	   	this.query.userWxid = ''
-	   	this.query.code = this.code
-	       const exList = await this.$store.dispatch('getexChangeList',this.query);
-	   	if (exList[0].userWxid){
-	   		return uni.showToast({
-	         title: '该兑换码已被使用',
-	         icon: 'none'
-	       });
-	   	}else{
-			if (this.$store.state.exChangeList.find(item => (item.subjectId === exList[0].subjectId))){
-				return uni.showToast({
-				  title: '您已兑换过该科目',
-				  icon: 'none'
-				});
-			}
-			let exItem = {
-				userWxid: this.$store.state.userInfo.user_wxid,
-				subjectId: exList[0].subjectId,
-				code: exList[0].code,
-				exTime: new Date().toISOString()
-			}
-			await this.$store.dispatch('addExchangeItem', exItem);
-			uni.showToast({
-			  title: '兑换成功',
-			  icon: 'none'
-			});
-			// 重新加载列表
-			this.getExchange();
-		}
-	   	
-	   	console.log('查询结果:', exList);
-	     } catch (error) {
-	       console.error('获取回答列表失败:', error);
-	       uni.showToast({
-	         title: '获取回答列表失败',
-	         icon: 'none'
-	       });
-	     }
-	   },
-	}
+    }, HandelTime (time) {
+      const date = new Date(time);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const hour = String(date.getHours()).padStart(2, '0');
+      const minute = String(date.getMinutes()).padStart(2, '0');
+      return `${year}年${month}月${day}日 ${hour}时${minute}分`;
+    }
+  }
 }
 </script>
 
@@ -176,30 +209,57 @@ export default {
       text-align: center;
       margin-bottom: 20rpx;
     }
-    .title {
-      display: flex;
-      justify-content: space-between;
-      .cont {
+    .exchange-card {
+      background: #fff;
+      border-radius: 18rpx;
+      box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
+      margin-bottom: 28rpx;
+      padding: 28rpx 24rpx 20rpx 24rpx;
+      transition: box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+      &:hover {
+        box-shadow: 0 8rpx 32rpx rgba(34, 139, 230, 0.12);
+      }
+      .card-header {
         display: flex;
         align-items: center;
-
-        .icon {
-          width: 35rpx;
-          height: 35rpx;
-          margin-right: 10rpx;
+        justify-content: space-between;
+        margin-bottom: 18rpx;
+        .subject-title {
+          font-size: 34rpx;
+          font-weight: bold;
+          color: #23beae;
+          letter-spacing: 1rpx;
         }
-        .name {
-          color: red;
-          font-weight: bolder;
+        .status-tag {
+          padding: 6rpx 22rpx;
+          border-radius: 20rpx;
+          font-size: 26rpx;
+          font-weight: bold;
+          color: #fff;
+          &.active {
+            background: linear-gradient(90deg, #23beae 0%, #28a745 100%);
+            box-shadow: 0 2rpx 8rpx rgba(40, 167, 69, 0.08);
+          }
+          &.expired {
+            background: linear-gradient(90deg, #bdbdbd 0%, #ff7675 100%);
+            box-shadow: 0 2rpx 8rpx rgba(220, 53, 69, 0.08);
+          }
         }
       }
-
-      .time {
-        margin-left: 10rpx;
-        border-radius: 10rpx;
-        padding: 8rpx;
-        color: red;
-        font-weight: bolder;
+      .card-body {
+        display: flex;
+        align-items: center;
+        .label {
+          color: #888;
+          font-size: 26rpx;
+          margin-right: 10rpx;
+        }
+        .value {
+          color: #333;
+          font-size: 28rpx;
+        }
       }
     }
 

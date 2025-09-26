@@ -25,7 +25,11 @@
                   v-for="(value, key) in item && item.option"
                   :key="key"
                   class="b-item"
-                  :class="[key === item.answer?'selected':'gray']">
+                  :class="[
+                    key === item.rightAnswer ? 'selected' : '',
+                    key === item.answer && key !== item.rightAnswer ? 'error' : '',
+                    key !== item.rightAnswer && key !== item.answer ? 'gray' : ''
+                    ]">
               {{ key }}.
               {{ value }}
             </view>
@@ -34,7 +38,10 @@
                   v-for="(value, key) in item && item.option"
                   :key="key"
                   class="b-item"
-                  :class="[item.answer.includes(key)?'selected':'gray']">
+                  :class="[item.rightAnswer.includes(key) && item.answer.includes(key) ? 'selected' : '',
+                    item.rightAnswer.includes(key) && !item.answer.includes(key) ? 'error' : 'gary',
+                    !item.rightAnswer.includes(key) && item.answer.includes(key) ? 'error' : ''
+                  ]">
               {{ key }}.
               {{ value }}
             </view>
@@ -42,11 +49,11 @@
             <view class="b-item"
                   v-if="item.type === 'judge'">
               <view class="b-item"
-                    :class="[item.answer==='正确'?'selected':'gray']">
+                    :class="[item.rightAnswer === '正确'?'selected':'error']">
                 正确
               </view>
               <view class="b-item"
-                    :class="[item.answer==='错误'?'selected':'gray']">
+                    :class="[item.rightAnswer === '错误'?'selected':'error']">
                 错误
               </view>
             </view>
@@ -56,11 +63,12 @@
                   v-for="n in item.option.count"
                   :key="n">
               <view class="b-item"
-                    :class="[item.answer?'selected':'']">
+                    :class="[item.answer===item.rightAnswer?'selected':'error']">
                 {{n+1}}、{{item.answer[n]}}
               </view>
             </view>
-            <view class="b-item">解析：{{item.explanation}}</view>
+            <view class="b-item">正确答案：{{item.rightAnswer}}</view>
+            <view class="b-item">解析：{{item.explanation || '暂无解析'}}</view>
             <view class="b-item">是否高频错题：{{item.highFrequency===0?'否':'是'}}</view>
             <view class="b-item">来源于：{{item.title}}</view>
             <!-- <view class="note-actions">
@@ -75,7 +83,7 @@
           </view>
         </view>
       </view>
-      <!-- 如果用户没有订单则显示以下提示 -->
+      <!-- 如果用户没有错题则显示以下提示 -->
       <view class="noOrder"
             v-if="answerList.filter(item => currentType === 'all' || currentType === item.type).length === 0">
         <image class="icon"
@@ -119,30 +127,34 @@ export default {
       ],
       answerList: [],
     };
-  },async onShow () {
+  }, async onShow () {
     //获取页面高度赋值给this.bghigth
-    this.bghigth = this.$store.state.pheight
+    this.bghigth = uni.getSystemInfoSync().windowHeight
     await this.loadAnswerList();
-    this.answerList = this.$store.state.answerList
   },
   methods: {
-	// 获取回答列表
-	async loadAnswerList () {
-	  try {
-		let that = this
-	    const asList = await this.$store.dispatch('getAnswerRecordList');
-	    this.$store.commit("updateAnswerList", asList)
-		asList.forEach(x => {
-			x.title = that.$store.state.navigation.find(item => (item.id === x.subjectId)).title
-		})
-		this.answerList = asList
-	  } catch (error) {
-	    uni.showToast({
-	      title: '获取回答列表失败',
-	      icon: 'none'
-	    });
-	  }
-	}, questionType (type) {
+    // 获取回答列表
+    async loadAnswerList () {
+      try {
+        uni.showLoading({
+          title: '加载中...'
+        })
+        let that = this
+        const asList = await this.$store.dispatch('getAnswerRecordList', 0);
+        asList.forEach(x => {
+          const nav = that.$store.state.navigation.find(item => item.id === x.subjectId);
+          x.title = nav ? nav.title : '未知科目';
+        });
+        this.answerList = asList
+      } catch (error) {
+        uni.showToast({
+          title: '获取回答列表失败',
+          icon: 'none'
+        });
+      } finally {
+        uni.hideLoading();
+      }
+    }, questionType (type) {
       let typeName = type || '';
       if (typeName === 'single') return '单选题'
       if (typeName === 'multiple') return '多选题'
@@ -222,6 +234,13 @@ export default {
             color: black;
             padding: 10rpx;
             border-radius: 10rpx;
+          }
+
+          &.error {
+            color: white;
+            padding: 10rpx;
+            border-radius: 10rpx;
+            background-color: #dc3545;
           }
         }
         .note-actions {

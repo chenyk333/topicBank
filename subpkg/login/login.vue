@@ -4,9 +4,9 @@
         :style="{minHeight: height+'px'}">
     <!--登陆页面的图标-->
     <image class="login-icon"
-           src="/static/images/squirrel.jpg"></image>
+           src="/static/images/tiku.jpg"></image>
 
-    <view class="title">师圆教育题库题库</view>
+    <view class="title">师圆教育题库</view>
 
     <view class="description">专注广西高校教资刷题</view>
 
@@ -46,7 +46,7 @@ export default {
   },
   onLoad () {
     //在页面加载的时候调用uni.getSystemInfoSync获取手机屏幕高度并赋值给height
-    this.height = this.$store.state.pheight
+    this.height = uni.getSystemInfoSync().windowHeight
   }, methods: {
     //微信登录
     wxlogin () {
@@ -98,7 +98,7 @@ export default {
                           that.$store.dispatch('startUpdateTimer')
 
                           that.getExchange()
-						  that.getAnswerTime()
+                          that.getAnswerTime()
                           // 跳转到主页或其他页面
                           uni.navigateBack({
                             delta: 1
@@ -180,25 +180,32 @@ export default {
       })
     }, async getExchange () {
       try {
-		let query = {
-		    userWxid: this.$store.state.userInfo.user_wxid,
-		    code: ''
-		}
+        let query = {
+          userWxid: this.$store.state.userInfo.user_wxid,
+          code: ''
+        }
         const exList = await this.$store.dispatch('getexChangeList', query);
-        console.log('回答列表:', exList);
+        exList.forEach(item => {
+          if (new Date() > new Date(item.validTime)) {
+            item.status = '已过期';
+          } else {
+            item.status = '可用';
+          }
+        });
+        console.log('兑换列表:', exList);
         this.$store.commit("updateexChangeList", exList)
       } catch (error) {
-        console.error('获取回答列表失败:', error);
+        console.error('获取兑换列表失败:', error);
         uni.showToast({
-          title: '获取回答列表失败',
+          title: '获取兑换列表失败',
           icon: 'none'
         });
       }
     }, async getAnswerTime () {
       try {
-		let query = {
-		    userWxid: this.$store.state.userInfo.user_wxid,
-		}
+        let query = {
+          userWxid: this.$store.state.userInfo.user_wxid,
+        }
         const timeList = await this.$store.dispatch('getAnswerTimeList', query);
         console.log('回答时间列表:', timeList);
         this.$store.commit("updateAnswerTimeList", timeList)

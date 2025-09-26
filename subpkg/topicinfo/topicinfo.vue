@@ -53,13 +53,13 @@ export default {
     this.topicinfo = JSON.parse(decodedItem);
   }, onShow () {
     //获取页面高度赋值给this.bghigth
-    this.bghigth = this.$store.state.pheight
+    this.bghigth = uni.getSystemInfoSync().windowHeight
 
     console.log(this.topicinfo.title)
   }, data () {
     return {
       bghigth: 0,
-      introduce: "自2015～2023年9年内广西高校教师资格理论考试复习备考中，师圆教育编写的复习资料，考生几乎人手一套。考点命中率100%，无疑，这是最权威、最靠谱、最值得信赖的备考资料。",
+      introduce: "2025年广西高校教资机考题库，是严格根据2024年考试大纲（机考·闭卷）以及新版教材精心编写而成。自2015～2025年10年广西高校教师资格理论考试复习备考中，师圆教育编写的复习资料，考生几乎人手一套。考点命中率接近100%，无疑，这是最权威、最靠谱、最值得信赖的备考资料。",
       topicinfo: {},
     }
   },
@@ -84,9 +84,9 @@ export default {
         }
       });
     }, gototickets () {
-	  if (this.$store.state.userInfo === '') return uni.navigateTo({
-	    url: '/subpkg/login/login'
-	  });
+      if (this.$store.state.userInfo === '') return uni.navigateTo({
+        url: '/subpkg/login/login'
+      });
       uni.navigateTo({
         url: '/subpkg/exchange/exchange',
       })

@@ -60,7 +60,8 @@
                 {{n+1}}、{{item.answer[n]}}
               </view>
             </view>
-            <view class="b-item">解析：{{item.explanation}}</view>
+            <view class="b-item">正确答案：{{item.answer}}</view>
+            <view class="b-item">解析：{{item.explanation || '暂无解析'}}</view>
             <view class="b-item">是否高频错题：{{item.highFrequency===0?'否':'是'}}</view>
             <view class="b-item">来源于：{{item.title}}</view>
             <view class="note-actions">
@@ -121,13 +122,16 @@ export default {
     };
   }, async onShow () {
     //获取页面高度赋值给this.bghigth
-    this.bghigth = this.$store.state.pheight
+    this.bghigth = uni.getSystemInfoSync().windowHeight
     await this.getCollect();
     this.collectList = this.$store.state.collectList
   },
   methods: {
     async getCollect () {
       try {
+        uni.showLoading({
+          title: '加载中...'
+        })
         const collectList = await this.$store.dispatch('getCollectList');
         console.log('收藏列表:', collectList);
         this.$store.commit("updatecollectList", collectList)
@@ -138,6 +142,8 @@ export default {
           title: '获取收藏失败',
           icon: 'none'
         });
+      } finally {
+        uni.hideLoading();
       }
     }, async handleRemoveCollect (collectId) {
       try {

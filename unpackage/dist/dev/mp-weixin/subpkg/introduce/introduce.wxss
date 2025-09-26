@@ -33,7 +33,7 @@
 .content .title {
   margin: 20rpx 0;
   font-weight: bolder;
-  font-size: 36rpx;
+  font-size: 32rpx;
 }
 .content .cont {
   margin-top: 20rpx;

@@ -52,24 +52,21 @@
 export default {
   data () {
     return {
-      subjectId: 1,
+      subjectId: this.$store.state.subjectId,
       bghigth: 0,
-      subjectList: [
-        { title: "高等教育心理学", id: 1 },
-        { title: "高等教育学", id: 2 },
-        { title: "高等教育法规概论", id: 3 },
-        { title: "高等学校教师职业道德", id: 4 },
-      ],
+      subjectList: this.$store.state.navigation,
       keyinfoList: [],
       isExchange: true
     };
   }, onShow () {
     // 获取页面高度赋值给this.bghigth
-    this.bghigth = this.$store.state.pheight
+    this.bghigth = uni.getSystemInfoSync().windowHeight
 
     this.handle({
       subjectId: this.subjectId
     })
+	
+	this.subjectId = this.$store.state.subjectId
 
     this.getKeyinfo()
   }, methods: {
@@ -109,12 +106,10 @@ export default {
       // 先清空数据避免显示旧内容
       this.keyinfoList = [];
 
-      // 设置新的subjectId
-      this.subjectId = data.subjectId;
-
       // 等待DOM清空后再设置新的subjectId
       this.$nextTick(() => {
-        this.subjectId = data.subjectId;
+        this.$store.state.subjectId = data.subjectId
+        this.subjectId = data.subjectId;;
 
         // 再等待一个tick后获取数据
         this.$nextTick(() => {
@@ -130,8 +125,7 @@ export default {
       if (this.$store.state.userInfo === '') return uni.navigateTo({
         url: '/subpkg/login/login'
       });
-      const item = this.$store.state.exChangeList.find(item => item.subjectId === this.subjectId) || false;
-
+      const item = this.$store.state.exChangeList.find(item => item.subjectId === this.subjectId && item.status === '可用') || false;
       if (item) {
         this.isExchange = false
       } else {

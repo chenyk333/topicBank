@@ -31,12 +31,11 @@
             {{ value }}
           </view>
           <!-- 多选题 -->
-          <view v-if="currentAnswer && currentQuestion.type === 'multiple'"
-                v-for="(value, key) in currentQuestion && currentQuestion.option"
+          <view v-if="currentAnswer && currentQuestion.option && currentQuestion.type === 'multiple'"
+                v-for="(value, key) in filteredOptions(currentQuestion.option)"
                 :key="key"
                 class="option"
                 :class="[
-
                   currentAnswer.answerTime === '' && currentAnswer.answer.includes(key) ? 'selected' : '',
                   currentAnswer.answerTime !== '' && currentAnswer.answer.includes(key) && currentQuestion.answer.includes(key) ? 'selected' : '',
                   currentAnswer.answerTime !== '' && currentAnswer.answer.includes(key) && !currentQuestion.answer.includes(key) ? 'error' : '',
@@ -305,6 +304,7 @@ export default {
   },
   async onShow () {
     //获取页面高度赋值给this.bghigth
+    this.bghigth = uni.getSystemInfoSync().windowHeight
     if (this.chapterId) {
       this.answerTime = this.$store.state.answerTimeList.find(answerTimeItem =>
         (answerTimeItem.subjectId == this.subjectId && answerTimeItem.chapterId == this.chapterId)) || '';
@@ -336,7 +336,7 @@ export default {
     this.stopAnswerTimeLoop();
   }, computed: {
     currentQuestion () {
-      return this.questions[this.currentQuestionIndex] || null;
+      return this.questions[this.currentQuestionIndex] || { option: {}, answer: '', type: '' };
     }, currentAnswer () {
       return this.answerList[this.currentQuestionIndex] || null;
     }, typeName () {
@@ -495,8 +495,8 @@ export default {
         }
         await this.$store.dispatch('addAnswerRecordItem', this.currentAnswer);
         // 重新加载列表
-        await this.loadAnswerList();
-        await this.getQuestions()
+        //await this.loadAnswerList();
+        //await this.getQuestions()
       } else if (this.currentQuestion.type === 'multiple' && this.currentAnswer.answerTime == '') {
         // 初始化为数组
         const answerIndex = this.currentAnswer.answer.indexOf(index);
@@ -543,8 +543,8 @@ export default {
         obj.answer = this.currentAnswer.answer.join('')
         await this.$store.dispatch('addAnswerRecordItem', obj);
         // 重新加载列表
-        await this.loadAnswerList();
-        await this.getQuestions()
+        //await this.loadAnswerList();
+        //await this.getQuestions()
       } else if (this.currentQuestion.type === 'fill') {
         if (this.currentAnswer.answer.length != this.currentQuestion.answer.length) {
           return uni.showToast({
@@ -570,8 +570,8 @@ export default {
         obj.answer = JSON.stringify(this.currentAnswer.answer)
         await this.$store.dispatch('addAnswerRecordItem', obj);
         // 重新加载列表
-        await this.loadAnswerList();
-        await this.getQuestions()
+        //await this.loadAnswerList();
+        //await this.getQuestions()
       }
 
     }, async toggleFavorite (item) {
@@ -717,6 +717,7 @@ export default {
       try {
         const asList = await this.$store.dispatch('getAnswerRecordList');
         this.$store.commit("updateAnswerList", asList)
+        console.log('回答列表:', this.$store.state.answerList);
       } catch (error) {
         uni.showToast({
           title: '获取回答列表失败',
@@ -851,7 +852,6 @@ export default {
       this.activeTab = 0; // 切换到答题页面
     },
     async clearAllAnswers () {
-      this.getQuestions();
       let that = this
       const res = await uni.showModal({
         title: '提示',
@@ -860,11 +860,12 @@ export default {
         cancelText: '取消',
         success: async (result) => {
           if (result.confirm) {
+            await this.getQuestions();
             // 1. 删除所有已保存的答题记录
             let ans = that.answerList.filter(item => item.state !== '')
-            for (let item of ans) {
-              await that.$store.dispatch('removeAnswerRecordItem', item.id);
-            }
+            const ids = ans.map(item => item.id).join(',');
+            await that.$store.dispatch('removeAnswerRecordItem', ids);
+
             that.answerTime.usertime = 0
             await this.updateTime(that.answerTime);
 
@@ -895,7 +896,16 @@ export default {
           }
         }
       });
-    }
+    },
+    filteredOptions (option) {
+      if (!option) return {};
+      const result = {};
+      Object.keys(option).forEach(key => {
+        // 只保留A~Z等选项，过滤掉count等非选项字段
+        if (key !== 'count') result[key] = option[key];
+      });
+      return result;
+    },
   }
 };
 </script>
@@ -1046,6 +1056,7 @@ export default {
   .bottom-buttons {
     background-color: white;
     margin-top: 100rpx;
+    z-index: 1000;
 
     position: fixed;
     bottom: 0;

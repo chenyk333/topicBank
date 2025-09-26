@@ -52,7 +52,7 @@
 		},
 		onLoad() {
 			//在页面加载的时候调用uni.getSystemInfoSync获取手机屏幕高度并赋值给height
-			this.height = this.$store.state.pheight
+			this.height = uni.getSystemInfoSync().windowHeight
 		},
 		methods:{
 			toBack(){

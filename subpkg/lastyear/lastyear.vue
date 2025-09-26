@@ -3,7 +3,7 @@
         :style="{minHeight:bghigth+'px'}">
     <view class="title">
       <view class="left">
-        <view class="name">{{exams[subjectId-1].title}}</view>
+        <view class="name">广西-{{exams[subjectId-1].title}}</view>
       </view>
       <view class="rigth"
             @click="toggle('bottom')">
@@ -57,14 +57,15 @@
 export default {
   data () {
     return {
-      subjectId: 1,
+      subjectId: this.$store.state.subjectId,
       bghigth: 0,
       exams: [],
       isExchange: false
     };
   }, async onShow () {
     // 获取页面高度赋值给this.bghigth
-    this.bghigth = this.$store.state.pheight
+    this.bghigth = uni.getSystemInfoSync().windowHeight
+    this.subjectId = this.$store.state.subjectId
 
     await this.loadAnswerList()
 
@@ -113,17 +114,18 @@ export default {
       this.type = type
       // open 方法传入参数 等同在 uni-popup 组件上绑定 type属性
       this.$refs.popup.open(type)
-    },
-    handle (data) {
-      this.subjectId = data.subjectId
-    },
-    closeTC () {
+    }, async handle (data) {
+      this.$store.state.subjectId = data.subjectId
+      this.subjectId = data.subjectId;
+      await this.loadAnswerList()
+      this.getChapters()
+    }, closeTC () {
       this.$refs.popup.close()
     }, toAnswer (index) {
       if (this.$store.state.userInfo === '') return uni.navigateTo({
         url: '/subpkg/login/login'
       });
-      const item = this.$store.state.exChangeList.find(item => item.subjectId === this.subjectId) || false;
+      const item = this.$store.state.exChangeList.find(item => item.subjectId === this.subjectId && item.status === '可用') || false;
       if (item) {
         this.isExchange = true
       }
@@ -147,6 +149,9 @@ export default {
       }
     }, async loadAnswerList () {
       try {
+        uni.showLoading({
+          title: '加载中...'
+        });
         const asList = await this.$store.dispatch('getAnswerRecordList');
         console.log('回答列表:', asList);
         this.$store.commit("updateAnswerList", asList)
@@ -156,6 +161,8 @@ export default {
           title: '获取回答列表失败',
           icon: 'none'
         });
+      } finally {
+        uni.hideLoading();
       }
     },
   }

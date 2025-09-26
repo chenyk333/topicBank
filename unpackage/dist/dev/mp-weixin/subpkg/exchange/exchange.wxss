@@ -67,29 +67,58 @@
   text-align: center;
   margin-bottom: 20rpx;
 }
-.content .orderType .title {
-  display: flex;
-  justify-content: space-between;
+.content .orderType .exchange-card {
+  background: #fff;
+  border-radius: 18rpx;
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
+  margin-bottom: 28rpx;
+  padding: 28rpx 24rpx 20rpx 24rpx;
+  transition: box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
 }
-.content .orderType .title .cont {
+.content .orderType .exchange-card:hover {
+  box-shadow: 0 8rpx 32rpx rgba(34, 139, 230, 0.12);
+}
+.content .orderType .exchange-card .card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+}
+.content .orderType .exchange-card .card-header .subject-title {
+  font-size: 34rpx;
+  font-weight: bold;
+  color: #23beae;
+  letter-spacing: 1rpx;
+}
+.content .orderType .exchange-card .card-header .status-tag {
+  padding: 6rpx 22rpx;
+  border-radius: 20rpx;
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #fff;
+}
+.content .orderType .exchange-card .card-header .status-tag.active {
+  background: linear-gradient(90deg, #23beae 0%, #28a745 100%);
+  box-shadow: 0 2rpx 8rpx rgba(40, 167, 69, 0.08);
+}
+.content .orderType .exchange-card .card-header .status-tag.expired {
+  background: linear-gradient(90deg, #bdbdbd 0%, #ff7675 100%);
+  box-shadow: 0 2rpx 8rpx rgba(220, 53, 69, 0.08);
+}
+.content .orderType .exchange-card .card-body {
   display: flex;
   align-items: center;
 }
-.content .orderType .title .cont .icon {
-  width: 35rpx;
-  height: 35rpx;
+.content .orderType .exchange-card .card-body .label {
+  color: #888;
+  font-size: 26rpx;
   margin-right: 10rpx;
 }
-.content .orderType .title .cont .name {
-  color: red;
-  font-weight: bolder;
-}
-.content .orderType .title .time {
-  margin-left: 10rpx;
-  border-radius: 10rpx;
-  padding: 8rpx;
-  color: red;
-  font-weight: bolder;
+.content .orderType .exchange-card .card-body .value {
+  color: #333;
+  font-size: 28rpx;
 }
 .content .orderType .noOrder {
   display: flex;

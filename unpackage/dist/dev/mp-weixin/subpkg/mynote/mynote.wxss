@@ -107,7 +107,8 @@
   gap: 20rpx;
   margin-top: 20rpx;
 }
-.content .maxtop .topic .bottom .edit-btn, .content .maxtop .topic .bottom .delete-btn {
+.content .maxtop .topic .bottom .edit-btn,
+.content .maxtop .topic .bottom .delete-btn {
   border-radius: 8rpx;
   background-color: #86d7cd;
   color: white;

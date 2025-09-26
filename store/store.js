@@ -24,6 +24,7 @@ export default new Vuex.Store({
     //定时器相关状态
     updateTimer: null,
     isTimerRunning: false,
+    subjectId: 1,
     navigation: [
       {
         id: 1,
@@ -36,7 +37,7 @@ export default new Vuex.Store({
         title: "广西-高等教育法规"
       }, {
         id: 4,
-        title: "广西-高等高校教师职业道德修养"
+        title: "广西-高校教师职业道德修养"
       },
     ],
     collectList: [],
@@ -173,7 +174,7 @@ export default new Vuex.Store({
           data: {
             userWxid: userInfo.user_wxid,
             pageNum: 1,
-            pageSize: 1000
+            pageSize: 5000
           },
           success (res) {
             console.log('获取收藏成功:', res);
@@ -277,7 +278,7 @@ export default new Vuex.Store({
           data: {
             userWxid: userInfo.user_wxid,
             pageNum: 1,
-            pageSize: 1000
+            pageSize: 5000
           },
           success (res) {
             console.log('获取笔记成功:', res);
@@ -386,12 +387,25 @@ export default new Vuex.Store({
     /**
      * 获取用户答题记录列表
      * @param {Object} context Vuex context
+	 * @param {number} recordstate 错题id
      * @returns {Promise<Array>} 答题记录列表
      */
-    async getAnswerRecordList ({ state }) {
+    async getAnswerRecordList ({ state}, recordstate) {
       return new Promise((resolve, reject) => {
         const api = state.api + 'record/list_union';
         const userInfo = state.userInfo;
+		const data = {
+            userWxid: userInfo.user_wxid,
+            subjectId: state.subjectId,
+            pageNum: 1,
+            pageSize: 5000
+        }
+		console.log(recordstate)
+		if(recordstate != undefined){
+			data.recordstate = recordstate
+			delete data.subjectId
+		}
+		console.log(recordstate)
 
         // 检查用户是否登录
         if (!userInfo || userInfo === '') {
@@ -403,11 +417,7 @@ export default new Vuex.Store({
         uni.request({
           url: api,
           method: "GET",
-          data: {
-            userWxid: userInfo.user_wxid,
-            pageNum: 1,
-            pageSize: 1000
-          },
+          data: data,
           success (res) {
             console.log('获取答题记录成功:', res);
             res.data.rows.map(q => {
@@ -603,6 +613,39 @@ export default new Vuex.Store({
     },
 
     /**
+     * 更新兑换记录
+     * @param {Object} context Vuex context
+     * @param {Object} item 要更新的兑换记录
+     */
+    async updateExchangeItem ({ state }, item) {
+      return new Promise((resolve, reject) => {
+        const api = state.api + 'exchange';
+        const userInfo = state.userInfo;
+
+        if (!userInfo || userInfo === '') {
+          reject(new Error('用户未登录'));
+          return;
+        }
+
+        uni.request({
+          url: api,
+          method: "PUT",
+          data: {
+            ...item
+          },
+          success (res) {
+            console.log('更新兑换记录成功:', res);
+            resolve(res.data);
+          },
+          fail (err) {
+            console.error('更新兑换记录失败:', err);
+            reject(err);
+          }
+        });
+      });
+    },
+
+    /**
      * 获取用户答题时间列表
      * @param {Object} context Vuex context
      * @returns {Promise<Array>} 答题时间列表
@@ -625,7 +668,7 @@ export default new Vuex.Store({
           data: {
             userWxid: userInfo.user_wxid,
             pageNum: 1,
-            pageSize: 1000
+            pageSize: 5000
           },
           success (res) {
             console.log('获取答题时间成功:', res);

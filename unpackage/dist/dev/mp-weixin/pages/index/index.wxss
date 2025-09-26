@@ -76,7 +76,8 @@
   background-color: white;
 }
 .content .cen .info {
-  flex: 0 0 25%;
+  /* flex: 0 0 25%; */
+  flex: 50% 50%;
   display: flex;
   flex-direction: column;
   justify-content: center;

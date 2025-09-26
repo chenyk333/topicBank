@@ -106,7 +106,7 @@ export default {
   //页面显示时调用
   onShow () {
     //获取页面高度赋值给this.bghigth
-    this.bghigth = this.$store.state.pheight
+    this.bghigth = uni.getSystemInfoSync().windowHeight
 
     //获取登陆后的用户信息赋值给this.userInfo
     this.userInfo = this.$store.state.userInfo

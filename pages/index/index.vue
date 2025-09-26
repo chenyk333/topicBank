@@ -15,7 +15,7 @@
         <!-- 图片 -->
         <image class="topimg"
                mode="aspectFill"
-               src="/static/images/lunbo1.jpg" />
+               src="/static/images/bkimg.jpg" />
       </swiper-item>
     </swiper>
 
@@ -54,61 +54,63 @@
       <view class="info"
             @click="toPage(0)">
         <image class="top"
-               src="/static/images/practice.png"></image>
-        <view class="bottom">章节练习</view>
+               src="/static/images/keynote.png"></image>
+        <view class="bottom">考点精析</view>
       </view>
       <view class="info"
             @click="toPage(1)">
+        <image class="top"
+               src="/static/images/practice.png"></image>
+        <view class="bottom">机考题库</view>
+      </view>
+      <view class="info"
+            @click="toPage(2)">
         <image class="top"
                src="/static/images/errorTopic.png"></image>
         <view class="bottom">高频错题</view>
       </view>
       <view class="info"
-            @click="toPage(2)">
-        <image class="top"
-               src="/static/images/lastTopics.png"></image>
-        <view class="bottom">历年真题</view>
-      </view>
-      <view class="info"
             @click="toPage(3)">
-        <image class="top"
-               src="/static/images/keynote.png"></image>
-        <view class="bottom">考点精析</view>
-      </view>
-      <view class="info"
-            @click="toPage(4)">
-        <image class="top"
-               src="/static/images/menber.png"></image>
-        <view class="bottom">狂背四套卷</view>
-      </view>
-      <view class="info"
-            @click="toPage(5)">
         <image class="top"
                src="/static/images/mynote.png"></image>
         <view class="bottom">我的笔记</view>
       </view>
-    </view>
+      <!-- <view class="info"
+            @click="toPage(4)">
+        <image class="top"
+               src="/static/images/lastTopics.png"></image>
+        <view class="bottom">历年真题</view>
+      </view> -->
 
-    <view class="recommend">
+      <!-- <view class="info"
+            @click="toPage(5)">
+        <image class="top"
+               src="/static/images/menber.png"></image>
+        <view class="bottom">狂背四套卷</view>
+      </view> -->
+    </view>
+	
+	
+    <!-- <view class="recommend">
       <image src="/static/images/recommend.png"
              class="re_icon"></image>
       <view class="re_title">推荐题库</view>
-    </view>
+    </view> -->
 
     <!-- 课程列表 -->
-    <view class="scenicList">
+    <!-- <view class="scenicList">
       <view class="scenic"
             v-for="(item,i) in chapters"
             @click="toInfo(item)">
-        <!-- 课程图片 -->
+        
         <image class="scenic-img"
                :src="item.imgUrl"
                mode="aspectFill"></image>
-        <!-- 课程标题 -->
+        
         <view class="scenic-title">
           <view>{{ item.title }}</view>
           <view class="price">
-            <!-- 课程价格 -->
+            
             <image class="icon"
                    src="/static/images/推荐.png"></image>
             <view class="buy">
@@ -117,7 +119,7 @@
           </view>
         </view>
       </view>
-    </view>
+    </view> -->
 
     <uni-popup ref="popup"
                borderRadius="20rpx 20rpx 0 0"
@@ -134,6 +136,8 @@
 export default {
   data () {
     return {
+	  pwidth:0,
+	  pheight:0,
       subjectId: 1,
       navigation: this.$store.state.navigation,
       examDay: 0,
@@ -155,10 +159,12 @@ export default {
     }
   }, onShow () {
     //获取当前手机屏幕的宽度赋值给this.imgwidth
-    this.$store.state.pwidth = uni.getSystemInfoSync().screenWidth
+    this.pwidth = uni.getSystemInfoSync().screenWidth
 
     //获取当前手机屏幕的高度赋值给this.winHeight
-    this.$store.state.pheight = uni.getSystemInfoSync().windowHeight
+    this.pheight = uni.getSystemInfoSync().windowHeight
+    this.subjectId = this.$store.state.subjectId
+    console.log(this.$store.state.subjectId)
 
     this.getExamTime()
     this.getChapters()
@@ -217,12 +223,13 @@ export default {
     },
     //打开订单详情弹窗
     toggle (type) {
+      this.subjectId = this.$store.state.subjectId
       this.type = type
       // open 方法传入参数 等同在 uni-popup 组件上绑定 type属性
       this.$refs.popup.open(type)
-
     },
     handle (data) {
+      this.$store.state.subjectId = data.subjectId
       this.subjectId = data.subjectId
     },
     toPage (num) {
@@ -230,56 +237,64 @@ export default {
       //判断传进来的索引值
       switch (num) {
         case 0:
-          //索引为1则跳转到章节练习
-          uni.navigateTo({
-            url: '/subpkg/practice/practice',
-          })
-          break;
-        case 1:
-          //索引为1则跳转到高频错题
-          uni.navigateTo({
-            url: '/subpkg/wrongquestion/wrongquestion',
-          })
-          break;
-        case 2:
-          //索引为2则跳转到历年真题
-          uni.navigateTo({
-            url: '/subpkg/lastyear/lastyear'
-          })
-          break;
-        case 3:
           //索引为3则跳转到考点精析
           uni.navigateTo({
             url: '/subpkg/keynote/keynote'
           })
           break;
-        case 4:
-          //索引为4则跳转到狂背四件套
+        case 1:
+          //索引为1则跳转到机考题库
           uni.navigateTo({
-            url: '/subpkg/memory/memory'
+            url: '/subpkg/practice/practice',
           })
           break;
-        case 5:
-          if (this.$store.state.userInfo === '') return uni.navigateTo({
-            url: '/subpkg/login/login'
-          });
+        case 2:
+          //索引为1则跳转到高频错题
+          uni.navigateTo({
+            url: '/subpkg/wrongquestion/wrongquestion',
+          })
+          break;
+        case 3:
           //索引为5则跳转到我的笔记
           uni.navigateTo({
             url: '/subpkg/mynote/mynote'
           })
           break;
+        case 4:
+          //索引为2则跳转到历年真题
+          /**
+          uni.navigateTo({
+            url: '/subpkg/lastyear/lastyear'
+          })
+          */
+          uni.showToast({
+            title: '暂未开放',
+            icon: 'none'
+          });
+          break;
+        case 5:
+          //索引为4则跳转到狂背四件套
+          /**
+          uni.navigateTo({
+            url: '/subpkg/memory/memory'
+          })
+          */
+          uni.showToast({
+            title: '暂未开放',
+            icon: 'none'
+          });
+          break;
       }
     }, getChapters () {
       let that = this
       let url = this.$store.state.api + 'subject/list'
-      // 请求章节练习数据
+      // 请求机考题库数据
       uni.request({
         url: url,
         method: 'GET',
         data: {
           pageNum: 1,
           pageSize: 1000,
-          subjectId: 1,
           load_type: 'chapters'
         },
         success: (res) => {
@@ -364,7 +379,8 @@ export default {
     background-color: white;
 
     .info {
-      flex: 0 0 25%;
+      /* flex: 0 0 25%; */
+      flex: 50% 50%;
       display: flex;
       flex-direction: column;
       justify-content: center;
