@@ -3,7 +3,7 @@
 		{
 			"path": "pages/index/index",
 			"style": {
-				"navigationBarTitleText": "首页"
+				"navigationBarTitleText": "师圆教育-广西高校教资刷题题库"
 			}
 		},
 		{
@@ -58,7 +58,8 @@
 					"path" : "practice/practice",
 					"style" : 
 					{
-						"navigationBarTitleText" : "机考题库"
+						"navigationBarTitleText" : "机考题库",
+						"enablePullDownRefresh": true
 					}
 				},
 				{
@@ -72,7 +73,8 @@
 					"path" : "lastyear/lastyear",
 					"style" : 
 					{
-						"navigationBarTitleText" : "历年真题"
+						"navigationBarTitleText" : "历年真题",
+						"enablePullDownRefresh": true
 					}
 				},
 				{
@@ -100,7 +102,8 @@
 					"path" : "memory/memory",
 					"style" : 
 					{
-						"navigationBarTitleText" : "狂背四卷套"
+						"navigationBarTitleText" : "狂背四套卷",
+						"enablePullDownRefresh": true
 					}
 				},
 				{
@@ -128,7 +131,8 @@
 					"path" : "answer/answer",
 					"style" : 
 					{
-						"navigationBarTitleText" : "答题页面"
+						"navigationBarTitleText" : "答题页面",
+						"enablePullDownRefresh": true
 					}
 				}
 			]

@@ -77,7 +77,11 @@
               @click="again()">重答此题</view>
         <view class="ans"
               v-if="currentAnswer && currentAnswer.answerTime != ''">
-          <view class="ansitem">正确答案: <view class="ansinfo">{{ currentQuestion.answer }}</view>
+          <view class="ansitem"
+                v-if="currentQuestion.type === 'fill'">正确答案: <view class="ansinfo">{{ formatFillAnswer(currentQuestion.answer) }}</view>
+          </view>
+          <view class="ansitem"
+                v-else>正确答案: <view class="ansinfo">{{ currentQuestion.answer }}</view>
           </view>
           <view class="ansitem"
                 v-if="currentQuestion && currentQuestion.type == 'multiple'">你的答案: <view class="ansinfo">{{ currentAnswer.answer.join('') }}</view>
@@ -95,18 +99,6 @@
             v-if="currentAnswer.answerTime!=''">
         <view class="extitle">解析: </view>
         <view class="excontent">{{ currentQuestion.explanation || '暂无解析' }}</view>
-      </view>
-      <view class="explanation"
-            v-if="currentAnswer.answerTime!=''">
-        <view class="extitle">写笔记: </view>
-        <textarea v-model="currentNote.content"
-                  placeholder="请输入笔记"
-                  class="notes"></textarea>
-      </view>
-      <view v-if="currentAnswer.answerTime!=''"
-            class="nav-btn"
-            @click="saveNotes()">
-        提交笔记
       </view>
     </view>
 
@@ -163,16 +155,6 @@
       <view class="explanation">
         <view class="extitle">解析: </view>
         <view class="excontent">{{ currentQuestion.explanation || '暂无解析' }}</view>
-      </view>
-      <view class="explanation">
-        <view class="extitle">写笔记: </view>
-        <textarea v-model="currentNote.content"
-                  placeholder="请输入笔记"
-                  class="notes"></textarea>
-      </view>
-      <view class="nav-btn"
-            @click="saveNotes()">
-        提交笔记
       </view>
     </view>
 
@@ -278,7 +260,7 @@ export default {
         pageSize: 1000,
       },
       subject_count: 0,
-      tabs: ['答题', '背题', '切换题目'],
+      tabs: ['答题', '背题', '答题记录'],
       activeTab: 0,
       bghigth: 0,
       questions: [],
@@ -287,10 +269,30 @@ export default {
       noteList: [],
       isLoading: false,
       answerTime: 0,
-      answerTimeInterval: null // 添加定时器ID
+      answerTimeInterval: null,// 添加定时器ID
+      qname: ''
     };
-  },
-  onLoad (options) {
+  }, async onPullDownRefresh () {
+    try {
+      // 先保存当前答题记录到缓存，防止刷新后丢失
+      this.saveAnswerListToStorage();
+      // 优先加载题目数据
+      await this.getQuestions();
+      // 重新从缓存读取题目
+      this.questions = uni.getStorageSync(this.qname) || [];
+      // 数据加载完成后再统计题目
+      this.process();
+    } catch (err) {
+      console.error('刷新失败:', err);
+      uni.showToast({ title: '刷新失败', icon: 'none' });
+    } finally {
+      uni.stopPullDownRefresh();
+    }
+    // 非阻塞刷新收藏列表
+    this.loadCollectList().catch(e => {
+      console.error('刷新收藏列表失败:', e);
+    });
+  }, onLoad (options) {
     // 接收传递的参数
     this.subjectId = options.subjectId || null;
     this.subject_count = options.subjectCount || null;
@@ -298,47 +300,43 @@ export default {
     this.examId = options.examId || null;
     this.practiceId = options.practiceId || null;
     this.queryData.subjectId = this.subjectId;
-    if (this.chapterId) { this.queryData.chapterId = this.chapterId }
-    if (this.examId) { this.queryData.examId = this.examId }
-    if (this.practiceId) { this.queryData.practiceId = this.practiceId }
-  },
-  async onShow () {
-    //获取页面高度赋值给this.bghigth
-    this.bghigth = uni.getSystemInfoSync().windowHeight
-    if (this.chapterId) {
-      this.answerTime = this.$store.state.answerTimeList.find(answerTimeItem =>
-        (answerTimeItem.subjectId == this.subjectId && answerTimeItem.chapterId == this.chapterId)) || '';
-    } else if (this.examId) {
-      this.answerTime = this.$store.state.answerTimeList.find(answerTimeItem =>
-        (answerTimeItem.subjectId == this.subjectId && answerTimeItem.examId == this.examId)) || '';
-    } else if (this.practiceId) {
-      this.answerTime = this.$store.state.answerTimeList.find(answerTimeItem =>
-        (answerTimeItem.subjectId == this.subjectId && answerTimeItem.practiceId == this.practiceId)) || '';
-    }
-    await this.loadCollectList()
-    await this.loadNoteList()
-    await this.loadAnswerList()
-    // 获取题目数据
-    await this.getQuestions();
+    if (this.chapterId) { this.queryData.chapterId = this.chapterId; this.qname = 'questionsChapter' + this.queryData.chapterId + this.queryData.subjectId }
+    if (this.examId) { this.queryData.examId = this.examId; this.qname = 'questionsExam' + this.queryData.examId + this.queryData.subjectId }
+    if (this.practiceId) { this.queryData.practiceId = this.practiceId; this.qname = 'questionsPractice' + this.queryData.practiceId + this.queryData.subjectId }
+  }, onUnload () {
+    // 停止答题时间循环
+    this.stopAnswerTimeLoop();
 
+    // 更新答题记录到缓存
+    this.saveAnswerListToStorage();
+  }, onHide () {
+    // 页面隐藏时也保存答题记录
+    this.stopAnswerTimeLoop();
+    this.saveAnswerListToStorage();
+  }, async onShow () {
+    //获取页面高度赋值给this.bghigth
+    this.bghigth = uni.getSystemInfoSync().windowHeight;
+    // 从本地缓存加载答题时间（int值）
+    this.answerTime = uni.getStorageSync(this.qname + 'time') || 0;
+    // 优先加载题目（核心功能）
+    try {
+      await this.getStorage();
+      this.process();
+    } catch (e) {
+      console.error('加载题目失败:', e);
+      uni.showToast({ title: '加载题目失败，请下拉刷新', icon: 'none' });
+    }
+    // 非阻塞加载收藏列表（不影响题目显示）
+    this.loadCollectList().catch(e => {
+      console.error('加载收藏列表失败:', e);
+    });
     // 启动答题时间循环检查
     this.startAnswerTimeLoop();
-    console.log('当前答题列表:', this.answerList);
-  },
-
-  onHide () {
-    // 页面隐藏时停止定时器
-    this.stopAnswerTimeLoop();
-  },
-
-  onUnload () {
-    // 页面卸载时停止定时器
-    this.stopAnswerTimeLoop();
   }, computed: {
     currentQuestion () {
       return this.questions[this.currentQuestionIndex] || { option: {}, answer: '', type: '' };
     }, currentAnswer () {
-      return this.answerList[this.currentQuestionIndex] || null;
+      return this.answerList[this.currentQuestionIndex] || { state: '', answer: '', answerTime: '', questionsId: '' };
     }, typeName () {
       let typeName = this.currentQuestion?.type || '';
       if (typeName === 'single') return '单选题'
@@ -383,6 +381,89 @@ export default {
     }
   },
   methods: {
+    formatFillAnswer (answer) {
+      if (Array.isArray(answer)) {
+        return answer.filter(item => item !== undefined && item !== null).join(', ');
+      } else if (typeof answer === 'object' && answer !== null) {
+        return Object.values(answer).join(', ');
+      }
+      return answer;
+    },
+    async getStorage () {
+      const cachedChapters = uni.getStorageSync(this.qname);
+      if (!cachedChapters || !Array.isArray(cachedChapters) || cachedChapters.length === 0) {
+        try {
+          await this.getQuestions();
+        } catch (err) {
+          console.error('获取题目失败:', err);
+          uni.showToast({ title: '获取题目失败，请下拉刷新重试', icon: 'none' });
+        }
+      }
+      this.questions = uni.getStorageSync(this.qname) || [];
+    },
+    process () {
+      // 从缓存获取答题记录
+      const cachedAnswerList = uni.getStorageSync('answerList') || [];
+      // 为当前页面的题目生成 answerList
+      let answerList = [];
+      this.questions = this.questions.map(q => {
+        // 先从缓存中查找，再从 store 中查找
+        let answer = cachedAnswerList.find(item => item.questionsId === q.id)
+          || this.$store.state.answerList.find(item => item.questionsId === q.id);
+
+        if (!answer) {
+          answer = {
+            userWxid: this.$store.state.userInfo.user_wxid,
+            state: '',
+            answer: q.type === 'multiple' || q.type === 'fill' ? [] : '',
+            questionsId: q.id,
+            answerTime: '',
+            testId: ''
+          }
+        } else {
+          // 创建副本，避免直接修改 store/缓存 中的引用对象
+          answer = { ...answer }
+          answer.state = answer.recordState !== undefined ? answer.recordState : (answer.state || '')
+          delete answer.recordState
+        }
+        answerList.push(answer)
+        /* let note = this.$store.state.noteList.find(item => (item.questionsId === q.id))
+        if (!note) {
+          note = {
+            id: null,
+            userWxid: that.$store.state.userInfo.user_wxid,
+            questionsId: q.id,
+            content: '',
+            username: that.$store.state.userInfo.username
+          }
+        }
+        noteList.push(note) */
+        if (q.type === 'fill' && typeof q.answer === 'string') {
+          try {
+            q.answer = JSON.parse(q.answer);
+          } catch (e) {
+            q.answer = [];
+          }
+        }
+        let optionObj = q.option;
+        if (typeof optionObj === 'string') {
+          try {
+            optionObj = JSON.parse(optionObj);
+          } catch (e) {
+            optionObj = {};
+          }
+        }
+        return {
+          ...q,
+          option: optionObj
+        };
+      });
+      this.answerList = answerList;
+      // 同步更新题目总数，以实际加载的题目数为准
+      if (this.questions.length > 0) {
+        this.subject_count = this.questions.length;
+      }
+    },
     async getQuestions () {
       this.isLoading = false
       let that = this
@@ -392,65 +473,21 @@ export default {
           method: 'GET',
           data: that.queryData,
           success: (res) => {
-            // 先处理questions
-            let questions = res.data.rows || [];
-            // 生成answerList和noteList
-            let answerList = [];
-            let noteList = [];
-            questions = questions.map(q => {
-              let answer = this.$store.state.answerList.find(item => (item.questionsId === q.id))
-
-              if (!answer) {
-                answer = {
-                  userWxid: that.$store.state.userInfo.user_wxid,
-                  state: '',
-                  answer: q.type === 'multiple' || q.type === 'fill' ? [] : '',
-                  questionsId: q.id,
-                  answerTime: '',
-                  testId: ''
-                }
+            try {
+              const rows = res.data && res.data.rows;
+              if (rows && Array.isArray(rows) && rows.length > 0) {
+                uni.setStorageSync(that.qname, rows);
+                that.isLoading = true;
+                resolve();
               } else {
-                answer.state = answer.recordState
-                delete answer.recordState
+                console.error('API返回数据为空:', res.data);
+                that.isLoading = true;
+                reject(new Error('服务器返回数据为空'));
               }
-              answerList.push(answer)
-              let note = this.$store.state.noteList.find(item => (item.questionsId === q.id))
-              if (!note) {
-                note = {
-                  id: null,
-                  userWxid: that.$store.state.userInfo.user_wxid,
-                  questionsId: q.id,
-                  content: '',
-                  username: that.$store.state.userInfo.username
-                }
-              }
-              noteList.push(note)
-              if (q.type === 'fill' && typeof q.answer === 'string') {
-                try {
-                  q.answer = JSON.parse(q.answer);
-                } catch (e) {
-                  q.answer = [];
-                }
-              }
-              let optionObj = q.option;
-              if (typeof optionObj === 'string') {
-                try {
-                  optionObj = JSON.parse(optionObj);
-                } catch (e) {
-                  optionObj = {};
-                }
-              }
-              return {
-                ...q,
-                option: optionObj
-              };
-            });
-            // 一次性赋值，保证响应式
-            that.questions = questions;
-            that.answerList = answerList;
-            that.noteList = noteList;
-            that.isLoading = true;
-            resolve(); // 关键：请求完成后resolve
+            } catch (e) {
+              console.error('处理题目数据出错:', e);
+              reject(e);
+            }
           },
           fail: (err) => {
             console.error('请求失败:', err);
@@ -467,9 +504,14 @@ export default {
       } else {
         this.currentAnswer.answer = ''
       }
-      console.log('this.currentAnswer.id', this.currentAnswer.id)
-      await this.$store.dispatch('removeAnswerRecordItem', this.currentAnswer.id);
-      await this.loadAnswerList()
+
+      // 从缓存中删除对应的答题记录
+      const cachedAnswerList = uni.getStorageSync('answerList') || [];
+      const updatedAnswerList = cachedAnswerList.filter(
+        item => item.questionsId !== this.currentQuestion.id
+      );
+      uni.setStorageSync('answerList', updatedAnswerList);
+      this.$store.commit("updateAnswerList", updatedAnswerList);
     }, switchTab (index) {
       this.activeTab = index;
     }, async toggleOption (index) {
@@ -493,10 +535,7 @@ export default {
           });
           this.currentAnswer.state = 0
         }
-        await this.$store.dispatch('addAnswerRecordItem', this.currentAnswer);
-        // 重新加载列表
-        //await this.loadAnswerList();
-        //await this.getQuestions()
+        //await this.$store.dispatch('addAnswerRecordItem', this.currentAnswer);
       } else if (this.currentQuestion.type === 'multiple' && this.currentAnswer.answerTime == '') {
         // 初始化为数组
         const answerIndex = this.currentAnswer.answer.indexOf(index);
@@ -541,10 +580,7 @@ export default {
         this.currentAnswer.answerTime = this.currentDate;
         let obj = { ...this.currentAnswer }
         obj.answer = this.currentAnswer.answer.join('')
-        await this.$store.dispatch('addAnswerRecordItem', obj);
-        // 重新加载列表
-        //await this.loadAnswerList();
-        //await this.getQuestions()
+        //await this.$store.dispatch('addAnswerRecordItem', obj);
       } else if (this.currentQuestion.type === 'fill') {
         if (this.currentAnswer.answer.length != this.currentQuestion.answer.length) {
           return uni.showToast({
@@ -568,10 +604,6 @@ export default {
         this.currentAnswer.answerTime = this.currentDate;
         let obj = { ...this.currentAnswer }
         obj.answer = JSON.stringify(this.currentAnswer.answer)
-        await this.$store.dispatch('addAnswerRecordItem', obj);
-        // 重新加载列表
-        //await this.loadAnswerList();
-        //await this.getQuestions()
       }
 
     }, async toggleFavorite (item) {
@@ -582,15 +614,6 @@ export default {
         this.handleAddCollect()
       }
       await this.loadCollectList()
-    }, saveNotes () {
-      console.log(this.currentNote)
-      if (this.currentNote.id === null) {
-        // 保存笔记数据
-        this.handleAddNote(this.currentNote)
-      } else {
-        this.updateNoteItem(this.currentNote)
-      }
-
     },// 获取收藏列表
     async loadCollectList () {
       try {
@@ -652,49 +675,6 @@ export default {
           }
         }
       });
-    },// 获取笔记列表
-    async loadNoteList () {
-      try {
-        const noteList = await this.$store.dispatch('getNoteList');
-        this.$store.commit("updatenoteList", noteList)
-      } catch (error) {
-        uni.showToast({
-          title: '获取收藏失败',
-          icon: 'none'
-        });
-      }
-    },
-    // 添加笔记
-    async handleAddNote (item) {
-      try {
-        await this.$store.dispatch('addNoteItem', item);
-        uni.showToast({
-          title: '更新笔记成功',
-          icon: 'none'
-        });
-        // 重新加载列表
-        this.loadNoteList(item);
-      } catch (error) {
-        uni.showToast({
-          title: '添加笔记失败',
-          icon: 'none'
-        });
-      }
-    }, async updateNoteItem (item) {
-      try {
-        await this.$store.dispatch('updateNoteItem', item);
-        uni.showToast({
-          title: '更新笔记成功',
-          icon: 'none'
-        });
-        // 重新加载列表
-        this.loadNoteList();
-      } catch (error) {
-        uni.showToast({
-          title: '更新笔记失败',
-          icon: 'none'
-        });
-      }
     },
     // 删除收藏
     async handleRemoveNote (noteId) {
@@ -704,8 +684,6 @@ export default {
           title: '清空笔记成功',
           icon: 'success'
         });
-        // 重新加载列表
-        this.loadNoteList();
       } catch (error) {
         uni.showToast({
           title: '清空笔记成功',
@@ -787,42 +765,14 @@ export default {
 
       console.log('启动答题时间循环检查，初始answerTime:', this.answerTime);
 
-      // 每15秒检查一次answerTime
-      this.answerTimeInterval = setInterval(async () => {
-        console.log('检查answerTime:', this.answerTime);
-
-        // 确保用户已登录
-        if (!this.$store.state.userInfo || !this.$store.state.userInfo.user_wxid) {
-          console.log('用户未登录，跳过时间更新');
-          return;
-        }
-        if (!this.answerTime.id) {
-          // answerTime为0或不存在时调用handleAddTime
-          const timeItem = {
-            userWxid: this.$store.state.userInfo.user_wxid,
-            subjectId: this.subjectId,
-            chapterId: this.chapterId || null,
-            examId: this.examId || null,
-            practiceId: this.practiceId || null,
-            usertime: 0 // 每次增加15秒
-          };
-          console.log('answerTime为0，调用handleAddTime:', timeItem);
-          try {
-            await this.handleAddTime(timeItem);
-          } catch (error) {
-            console.error('handleAddTime 调用失败:', error);
-          }
-        } else {
-          // answerTime不为0时调用updateTime
-          this.answerTime.usertime += 1
-          console.log('answerTime存在，调用updateTime:', this.answerTime);
-          try {
-            await this.updateTime(this.answerTime);
-          } catch (error) {
-            console.error('updateTime 调用失败:', error);
-          }
-        }
-      }, 15000); // 15秒间隔
+      // 每60秒累加一次answerTime
+      this.answerTimeInterval = setInterval(() => {
+        // 累加时间（单位：分钟）
+        this.answerTime += 1;
+        // 保存到本地缓存
+        uni.setStorageSync(this.qname + 'time', this.answerTime);
+        console.log('答题时间累加:', this.answerTime);
+      }, 60000); // 60秒间隔
     },
 
     // 停止答题时间循环检查
@@ -830,7 +780,9 @@ export default {
       if (this.answerTimeInterval) {
         clearInterval(this.answerTimeInterval);
         this.answerTimeInterval = null;
-        console.log('答题时间循环检查已停止');
+        // 保存答题时间到本地缓存
+        uni.setStorageSync(this.qname + 'time', this.answerTime);
+        console.log('答题时间循环检查已停止，已保存到本地缓存:', this.answerTime);
       }
     },
 
@@ -852,50 +804,55 @@ export default {
       this.activeTab = 0; // 切换到答题页面
     },
     async clearAllAnswers () {
-      let that = this
-      const res = await uni.showModal({
+      const result = await uni.showModal({
         title: '提示',
         content: '确定要清空所有答题记录吗？',
         confirmText: '清空',
         cancelText: '取消',
-        success: async (result) => {
-          if (result.confirm) {
-            await this.getQuestions();
-            // 1. 删除所有已保存的答题记录
-            let ans = that.answerList.filter(item => item.state !== '')
-            const ids = ans.map(item => item.id).join(',');
-            await that.$store.dispatch('removeAnswerRecordItem', ids);
-
-            that.answerTime.usertime = 0
-            await this.updateTime(that.answerTime);
-
-            // 2. 清空 store 里的 answerList（如果有对应 mutation）
-            if (that.$store.commit) {
-              that.$store.commit('updateAnswerList', []);
-            }
-
-            // 3. 重置本地所有答题状态
-            that.answerList.forEach(item => {
-              item.state = '';
-              item.answer = Array.isArray(item.answer) ? [] : '';
-              item.answerTime = '';
-            });
-            if (that.currentAnswer) {
-              that.currentAnswer.state = '';
-              that.currentAnswer.answer = Array.isArray(that.currentAnswer.answer) ? [] : '';
-              that.currentAnswer.answerTime = '';
-            }
-
-            // 4. 重新获取题目和答题状态
-            await that.getQuestions();
-
-            uni.showToast({
-              title: '清空成功',
-              icon: 'success'
-            });
-          }
-        }
       });
+
+      if (result && result.confirm) {
+        try {
+          // 1. 获取当前章节/考试/练习的所有题目ID
+          const currentQuestionIds = this.questions.map(q => q.id);
+
+          // 2. 从缓存中删除对应的答题记录
+          const cachedAnswerList = uni.getStorageSync('answerList') || [];
+          const updatedAnswerList = cachedAnswerList.filter(
+            item => !currentQuestionIds.includes(item.questionsId)
+          );
+          uni.setStorageSync('answerList', updatedAnswerList);
+          this.$store.commit('updateAnswerList', updatedAnswerList);
+
+          // 3. 重置答题时长
+          this.answerTime = 0;
+          uni.setStorageSync(this.qname + 'time', 0);
+
+          // 4. 直接重置当前 answerList，无需重新加载题目（题目数据没有变化）
+          this.answerList = this.questions.map(q => ({
+            userWxid: this.$store.state.userInfo.user_wxid,
+            state: '',
+            answer: q.type === 'multiple' || q.type === 'fill' ? [] : '',
+            questionsId: q.id,
+            answerTime: '',
+            testId: ''
+          }));
+
+          // 5. 重置当前题目索引到第一题
+          this.currentQuestionIndex = 0;
+
+          uni.showToast({
+            title: '清空成功',
+            icon: 'success'
+          });
+        } catch (err) {
+          console.error('清空答题记录失败:', err);
+          uni.showToast({
+            title: '清空失败，请重试',
+            icon: 'none'
+          });
+        }
+      }
     },
     filteredOptions (option) {
       if (!option) return {};
@@ -905,6 +862,47 @@ export default {
         if (key !== 'count') result[key] = option[key];
       });
       return result;
+    },
+    // 保存答题记录到缓存（更新而非覆盖）
+    saveAnswerListToStorage () {
+      // 获取缓存中的答题记录
+      const cachedAnswerList = uni.getStorageSync('answerList') || [];
+
+      // 遍历当前页面的答题记录
+      this.answerList.forEach(currentItem => {
+        // 只保存已作答的记录
+        if (currentItem.state === '' || currentItem.answerTime === '') {
+          return;
+        }
+
+        // 查找缓存中是否已存在该题目的记录
+        const existingIndex = cachedAnswerList.findIndex(
+          cached => cached.questionsId === currentItem.questionsId
+        );
+
+        // 构建要保存的记录
+        const recordToSave = {
+          ...currentItem,
+          recordState: currentItem.state, // 转换 state 为 recordState
+          subjectId: this.subjectId,
+          chapterId: this.chapterId,
+          examId: this.examId,
+          practiceId: this.practiceId
+        };
+
+        if (existingIndex !== -1) {
+          // 存在则更新
+          cachedAnswerList[existingIndex] = { ...cachedAnswerList[existingIndex], ...recordToSave };
+        } else {
+          // 不存在则添加
+          cachedAnswerList.push(recordToSave);
+        }
+      });
+
+      // 保存回缓存
+      uni.setStorageSync('answerList', cachedAnswerList);
+      // 同步更新 store
+      this.$store.commit("updateAnswerList", cachedAnswerList);
     },
   }
 };

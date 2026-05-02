@@ -22,10 +22,8 @@
       </view>
     </view>
 
-    <!-- 我的题库与我的收藏 -->
-    <view class="zhongjian">
-
-      <!-- 我的题库 -->
+	
+    <!-- <view class="zhongjian">
       <view class="collect"
             @click="toPage(1)">
         <image class="collectImg"
@@ -33,17 +31,23 @@
         我的笔记
       </view>
 
-      <!-- 我的收藏 -->
       <view class="collect"
             @click="toPage(2)">
         <image class="collectImg"
                src="/static/images/collect.png"></image>
         <text>我的收藏</text>
       </view>
-    </view>
+    </view> -->
 
     <!-- 我的功能列表 -->
     <view class="gongneng">
+      <view class="gn_title"
+            open-type="switchTab"
+            @click="toPage(2)">
+        <image class="icon"
+               src="/static/images/collect.png"></image>
+        <view>我的收藏</view>
+      </view>
       <view class="gn_title"
             open-type="switchTab"
             @click="toPage(3)">

@@ -5,7 +5,7 @@
     </view>
     <view class="optionBottom">
       <view :class="'comitem '+[selectedId === (i+1) ? 'check':'']"
-            v-for="(item,i) in list"
+            v-for="(item,i) in list.slice(0, 4)"
             @click="change(item.id)">{{item.title}}</view>
     </view>
   </view>

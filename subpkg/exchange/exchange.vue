@@ -44,7 +44,7 @@
     <view class="word">
       <view class="title">兑换问题说明</view>
       <view class="title">1.刷题系统有时间限制吗?</view>
-      <view class="line">兑换码有效期截止到本次理论考试结束。</view>
+      <view class="line">以兑换码实际有效期截止日期为准。</view>
       <view class="title">2.题库是否会更新，什么时候更新?</view>
       <view class="line">是的，题库会持续更新的。如果考试大纲或者教材有变化，我们都会第一时间更新;同时新的题目是自动实时更新到题库的。</view>
       <view class="title">3.下单后多久可以发货，发货后还能退款吗?</view>
@@ -90,12 +90,25 @@ export default {
         exList.forEach(item => {
           item.exTime = this.HandelTime(item.exTime);
           item.validTime = this.HandelTime(item.validTime);
-          if (new Date() > new Date(item.validTime)) {
+          console.log(item.validTime)
+          console.log(new Date())
+          if (new Date() > this.parseCustomDate(item.validTime)) {
             item.status = '已过期';
           } else {
             item.status = '可用';
           }
         });
+        const uniqueMap = new Map();
+        exList.forEach(item => {
+          if (!uniqueMap.has(item.subjectTitle)) {
+            uniqueMap.set(item.subjectTitle, item);
+          } else if (item.status === '可用') {
+            uniqueMap.set(item.subjectTitle, item);
+          }
+        });
+        const filteredList = Array.from(uniqueMap.values());
+        exList.length = 0;
+        exList.push(...filteredList);
         console.log('兑换列表:', exList);
         this.$store.commit("updateexChangeList", exList)
         this.exChangeList = exList
@@ -112,7 +125,7 @@ export default {
         this.query.userWxid = ''
         this.query.code = this.code
         const exList = await this.$store.dispatch('getexChangeList', this.query);
-		console.log(exList)
+        console.log(exList)
         if (exList[0].userWxid) {
           return uni.showToast({
             title: '该兑换码已被使用',
@@ -126,13 +139,13 @@ export default {
             });
           }
           let exItem = {
-			id: exList[0].id,
+            id: exList[0].id,
             userWxid: this.$store.state.userInfo.user_wxid,
             subjectId: exList[0].subjectId,
             code: exList[0].code,
             exTime: new Date().toISOString(),
             status: '可用',
-			validTime: exList[0].validTime
+            validTime: exList[0].validTime
           }
           await this.$store.dispatch('updateExchangeItem', exItem);
           uni.showToast({
@@ -159,6 +172,14 @@ export default {
       const hour = String(date.getHours()).padStart(2, '0');
       const minute = String(date.getMinutes()).padStart(2, '0');
       return `${year}年${month}月${day}日 ${hour}时${minute}分`;
+    }, parseCustomDate (str) {
+      // 例：2025年09月28日 08时00分
+      const match = str.match(/(\d{4})年(\d{2})月(\d{2})日 (\d{2})时(\d{2})分/);
+      if (match) {
+        // 拼接为 2025-09-28T08:00:00
+        return new Date(`${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}:00`);
+      }
+      return new Date(str); // 兜底
     }
   }
 }

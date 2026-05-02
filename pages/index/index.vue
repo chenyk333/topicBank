@@ -9,9 +9,8 @@
             interval=2000>
       <!-- 循环推荐数组 -->
       <swiper-item class="item"
-                   v-for="(item,i) in chapters"
-                   :key="i"
-                   @click="toInfo(item)">
+                   v-for="(item,i) in 2"
+                   :key="i">
         <!-- 图片 -->
         <image class="topimg"
                mode="aspectFill"
@@ -45,7 +44,7 @@
       <view class="time">
         <image class="dayimg"
                src="/static/images/time.png"></image>
-        <view class="daytext">距离考试还有{{examDay}}天</view>
+        <view class="daytext">距离考试还有{{examDay || 0}}天</view>
       </view>
 
     </view>
@@ -55,25 +54,19 @@
             @click="toPage(0)">
         <image class="top"
                src="/static/images/keynote.png"></image>
-        <view class="bottom">考点精析</view>
+        <view class="bottom"><view>小8本</view>考点精析</view>
       </view>
       <view class="info"
             @click="toPage(1)">
         <image class="top"
                src="/static/images/practice.png"></image>
-        <view class="bottom">机考题库</view>
+        <view class="bottom"><view>小8本</view>章节练习</view>
       </view>
       <view class="info"
             @click="toPage(2)">
         <image class="top"
                src="/static/images/errorTopic.png"></image>
-        <view class="bottom">高频错题</view>
-      </view>
-      <view class="info"
-            @click="toPage(3)">
-        <image class="top"
-               src="/static/images/mynote.png"></image>
-        <view class="bottom">我的笔记</view>
+        <view class="bottom"><view>小8本</view>历年真题</view>
       </view>
       <!-- <view class="info"
             @click="toPage(4)">
@@ -89,8 +82,15 @@
         <view class="bottom">狂背四套卷</view>
       </view> -->
     </view>
-	
-	
+	<view class="cen" style="border-top: 2px solid #ebebeb;">
+		<view class="info" style="margin: 0 auto;"
+			  @click="toPage(3)">
+		  <image class="top"
+				 src="/static/images/mynote.png"></image>
+		  <view class="bottom">四套卷</view>
+		</view>
+	</view>
+
     <!-- <view class="recommend">
       <image src="/static/images/recommend.png"
              class="re_icon"></image>
@@ -136,8 +136,8 @@
 export default {
   data () {
     return {
-	  pwidth:0,
-	  pheight:0,
+      pwidth: 0,
+      pheight: 0,
       subjectId: 1,
       navigation: this.$store.state.navigation,
       examDay: 0,
@@ -157,17 +157,16 @@ export default {
       ],
       chapters: []
     }
+  }, onLoad() {
+  	this.subjectId = this.$store.state.subjectId
+  	this.getExamTime()
   }, onShow () {
     //获取当前手机屏幕的宽度赋值给this.imgwidth
     this.pwidth = uni.getSystemInfoSync().screenWidth
 
     //获取当前手机屏幕的高度赋值给this.winHeight
     this.pheight = uni.getSystemInfoSync().windowHeight
-    this.subjectId = this.$store.state.subjectId
-    console.log(this.$store.state.subjectId)
-
-    this.getExamTime()
-    this.getChapters()
+    //this.getChapters()
   }, methods: {
     getExamTime () {
       let that = this;
@@ -243,7 +242,7 @@ export default {
           })
           break;
         case 1:
-          //索引为1则跳转到机考题库
+          //索引为1则跳转到章节练习
           uni.navigateTo({
             url: '/subpkg/practice/practice',
           })
@@ -251,13 +250,13 @@ export default {
         case 2:
           //索引为1则跳转到高频错题
           uni.navigateTo({
-            url: '/subpkg/wrongquestion/wrongquestion',
+            url: '/subpkg/lastyear/lastyear',
           })
           break;
         case 3:
           //索引为5则跳转到我的笔记
           uni.navigateTo({
-            url: '/subpkg/mynote/mynote'
+            url: '/subpkg/memory/memory'
           })
           break;
         case 4:
@@ -373,7 +372,7 @@ export default {
 
   .cen {
     display: flex;
-    padding: 0 20rpx;
+    padding: 20rpx;
     flex-wrap: wrap;
     justify-content: space-between;
     background-color: white;
@@ -388,11 +387,12 @@ export default {
       margin: 12rpx;
 
       .top {
-        width: 130rpx;
-        height: 130rpx;
+        width: 150rpx;
+        height: 150rpx;
       }
 
       .bottom {
+		text-align: center;
         margin-top: 10rpx;
         align-items: center;
         font-size: 28rpx;

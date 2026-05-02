@@ -95,15 +95,15 @@ export default {
                           that.$store.commit("updateUserInfo", result.data.data.user_info)
 
                           // 启动定时器
-                          that.$store.dispatch('startUpdateTimer')
+                          //that.$store.dispatch('startUpdateTimer')
 
                           that.getExchange()
-                          that.getAnswerTime()
+                          //that.getAnswerTime()
                           // 跳转到主页或其他页面
                           uni.navigateBack({
                             delta: 1
                           });
-                          that.updateTime()
+                          //that.loadAnswerList()
                           uni.showToast({
                             title: '登录成功',
                             icon: 'none'
@@ -166,18 +166,6 @@ export default {
       uni.navigateTo({
         url: '/subpkg/protocol/protocol',
       })
-    }, updateTime () {
-      let api = this.$store.state.api + 'userinfo'
-      let userInfo = this.$store.state.userInfo
-      userInfo.recentonlinetime = new Date()
-      uni.request({
-        url: api,
-        method: "PUT",
-        data: userInfo//发送用户信息
-        , success (res) {
-          console.log(res)
-        }
-      })
     }, async getExchange () {
       try {
         let query = {
@@ -201,7 +189,7 @@ export default {
           icon: 'none'
         });
       }
-    }, async getAnswerTime () {
+    }, /* async getAnswerTime () {
       try {
         let query = {
           userWxid: this.$store.state.userInfo.user_wxid,
@@ -212,6 +200,18 @@ export default {
       } catch (error) {
         uni.showToast({
           title: '回答时间列表',
+          icon: 'none'
+        });
+      }
+    }, */ async loadAnswerList () {
+      try {
+        const asList = await this.$store.dispatch('getAnswerRecordList');
+        this.$store.commit("updateAnswerList", asList)
+		uni.setStorageSync('answerList', asList)
+      } catch (error) {
+        console.error('获取回答列表失败:', error);
+        uni.showToast({
+          title: '获取回答列表失败',
           icon: 'none'
         });
       }

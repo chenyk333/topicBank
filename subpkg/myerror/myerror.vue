@@ -140,13 +140,76 @@ export default {
           title: '加载中...'
         })
         let that = this
-        const asList = await this.$store.dispatch('getAnswerRecordList', 0);
-        asList.forEach(x => {
-          const nav = that.$store.state.navigation.find(item => item.id === x.subjectId);
-          x.title = nav ? nav.title : '未知科目';
-        });
-        this.answerList = asList
+        // 从本地存储获取答题记录
+        const asList = uni.getStorageSync('answerList') || [];
+        console.log('本地答题记录:', asList)
+
+        // 过滤出错题（state === 0 或 recordState === 0 表示答错）
+        const errorList = asList.filter(item => item.state === 0 || item.recordState === 0);
+
+        if (errorList.length === 0) {
+          this.answerList = [];
+          return;
+        }
+
+        // 合并答题记录和本地题目详情
+        const mergedList = errorList.map(record => {
+          // 根据记录中的信息构建题目存储键名
+          const question = this.getQuestionFromLocal(record);
+
+          if (question) {
+            // 处理 option 字段
+            let option = question.option;
+            if (typeof option === 'string') {
+              try {
+                option = JSON.parse(option);
+              } catch (e) {
+                option = {};
+              }
+            }
+
+            // 处理正确答案（多选题和填空题）
+            let rightAnswer = question.answer;
+            if (question.type === 'multiple' && typeof rightAnswer === 'string') {
+              rightAnswer = rightAnswer.split('');
+            } else if (question.type === 'fill' && typeof rightAnswer === 'string') {
+              try {
+                rightAnswer = JSON.parse(rightAnswer);
+              } catch (e) {
+                rightAnswer = [];
+              }
+            }
+
+            // 处理用户答案（多选题和填空题）
+            let userAnswer = record.answer;
+            if (question.type === 'multiple' && typeof userAnswer === 'string') {
+              userAnswer = userAnswer.split('');
+            } else if (question.type === 'fill' && typeof userAnswer === 'string') {
+              try {
+                userAnswer = JSON.parse(userAnswer);
+              } catch (e) {
+                userAnswer = [];
+              }
+            }
+
+            const nav = that.$store.state.navigation.find(item => item.id == record.subjectId);
+
+            return {
+              ...question,
+              option: option,
+              rightAnswer: rightAnswer,      // 正确答案
+              answer: userAnswer,             // 用户的错误答案
+              title: nav ? nav.title : '未知科目',
+              subjectId: record.subjectId,
+              answerTime: record.answerTime
+            };
+          }
+          return null;
+        }).filter(item => item !== null);
+
+        this.answerList = mergedList;
       } catch (error) {
+        console.error('获取错题列表失败:', error);
         uni.showToast({
           title: '获取回答列表失败',
           icon: 'none'
@@ -154,6 +217,62 @@ export default {
       } finally {
         uni.hideLoading();
       }
+    },
+
+    // 从本地存储获取题目详情
+    getQuestionFromLocal (record) {
+      const { questionsId, subjectId, chapterId, examId, practiceId } = record;
+
+      // 构建可能的存储键名
+      const possibleKeys = [];
+
+      if (chapterId) {
+        possibleKeys.push(`questionsChapter${chapterId}${subjectId}`);
+      }
+      if (examId) {
+        possibleKeys.push(`questionsExam${examId}${subjectId}`);
+      }
+      if (practiceId) {
+        possibleKeys.push(`questionsPractice${practiceId}${subjectId}`);
+      }
+
+      // 遍历所有可能的键名查找题目
+      for (const key of possibleKeys) {
+        const questions = uni.getStorageSync(key) || [];
+        const question = questions.find(q => q.id === questionsId);
+        if (question) {
+          return question;
+        }
+      }
+
+      // 如果以上都找不到，尝试遍历所有本地存储查找
+      return this.searchQuestionInAllStorage(questionsId);
+    },
+
+    // 在所有本地存储中搜索题目
+    searchQuestionInAllStorage (questionsId) {
+      try {
+        const res = uni.getStorageInfoSync();
+        const keys = res.keys || [];
+
+        // 过滤出题目相关的存储键
+        const questionKeys = keys.filter(key =>
+          key.startsWith('questionsChapter') ||
+          key.startsWith('questionsExam') ||
+          key.startsWith('questionsPractice')
+        );
+
+        for (const key of questionKeys) {
+          const questions = uni.getStorageSync(key) || [];
+          const question = questions.find(q => q.id === questionsId);
+          if (question) {
+            return question;
+          }
+        }
+      } catch (e) {
+        console.error('搜索本地题目失败:', e);
+      }
+      return null;
     }, questionType (type) {
       let typeName = type || '';
       if (typeName === 'single') return '单选题'

@@ -28,16 +28,20 @@ export default new Vuex.Store({
     navigation: [
       {
         id: 1,
-        title: "广西-高等教育心理学"
+        title: "广西-高等教育心理学",
+        name: "高等教育心理学"
       }, {
         id: 2,
-        title: "广西-高等教育学"
+        title: "广西-高等教育学",
+        name: "高等教育学"
       }, {
         id: 3,
-        title: "广西-高等教育法规"
+        title: "广西-高等教育法规",
+        name: "高等教育法规"
       }, {
         id: 4,
-        title: "广西-高校教师职业道德修养"
+        title: "广西-高校教师职业道德修养",
+        name: "高校教师职业道德修养"
       },
     ],
     collectList: [],
@@ -177,16 +181,27 @@ export default new Vuex.Store({
             pageSize: 5000
           },
           success (res) {
-            console.log('获取收藏成功:', res);
-            const collectData = res.data.rows || [];
-            collectData.forEach(x => {
-              x.option = JSON.parse(x.option);
-            })
-            resolve(collectData);
+            try {
+              console.log('获取收藏成功:', res);
+              const collectData = res.data && res.data.rows || [];
+              collectData.forEach(x => {
+                if (typeof x.option === 'string') {
+                  try {
+                    x.option = JSON.parse(x.option);
+                  } catch (e) {
+                    x.option = {};
+                  }
+                }
+              })
+              resolve(collectData);
+            } catch (e) {
+              console.error('处理收藏数据出错:', e);
+              resolve([]);
+            }
           },
           fail (err) {
             console.error('获取收藏失败:', err);
-            reject(err);
+            resolve([]);
           }
         });
       });
@@ -387,25 +402,23 @@ export default new Vuex.Store({
     /**
      * 获取用户答题记录列表
      * @param {Object} context Vuex context
-	 * @param {number} recordstate 错题id
+   * @param {number} recordstate 错题id
      * @returns {Promise<Array>} 答题记录列表
      */
-    async getAnswerRecordList ({ state}, recordstate) {
+    async getAnswerRecordList ({ state }, recordstate) {
       return new Promise((resolve, reject) => {
         const api = state.api + 'record/list_union';
         const userInfo = state.userInfo;
-		const data = {
-            userWxid: userInfo.user_wxid,
-            subjectId: state.subjectId,
-            pageNum: 1,
-            pageSize: 5000
+        const data = {
+          userWxid: userInfo.user_wxid,
+          subjectId: state.subjectId,
+          pageNum: 1,
+          pageSize: 5000
         }
-		console.log(recordstate)
-		if(recordstate != undefined){
-			data.recordstate = recordstate
-			delete data.subjectId
-		}
-		console.log(recordstate)
+        if (recordstate != undefined) {
+          data.recordstate = recordstate
+          delete data.subjectId
+        }
 
         // 检查用户是否登录
         if (!userInfo || userInfo === '') {
@@ -419,18 +432,30 @@ export default new Vuex.Store({
           method: "GET",
           data: data,
           success (res) {
-            console.log('获取答题记录成功:', res);
-            res.data.rows.map(q => {
-              if (q.type === 'multiple') { q.answer = q.answer.split('') }
-              else if (q.type === 'fill') { q.answer = JSON.parse(q.answer) }
-              q.option = JSON.parse(q.option)
-            })
-            const answerRecordData = res.data.rows || [];
-            resolve(answerRecordData);
+            try {
+              console.log('获取答题记录成功:', res);
+              const rows = res.data && res.data.rows || [];
+              rows.forEach(q => {
+                try {
+                  if (q.type === 'multiple' && typeof q.answer === 'string') { q.answer = q.answer.split('') }
+                  else if (q.type === 'fill' && typeof q.answer === 'string') { q.answer = JSON.parse(q.answer) }
+                  if (typeof q.option === 'string') { q.option = JSON.parse(q.option) }
+                } catch (e) {
+                  console.error('解析答题记录字段出错:', e, q);
+                  if (!q.option || typeof q.option === 'string') q.option = {};
+                  if (q.type === 'multiple' && !Array.isArray(q.answer)) q.answer = [];
+                  if (q.type === 'fill' && !Array.isArray(q.answer)) q.answer = [];
+                }
+              })
+              resolve(rows);
+            } catch (e) {
+              console.error('处理答题记录数据出错:', e);
+              resolve([]);
+            }
           },
           fail (err) {
             console.error('获取答题记录失败:', err);
-            reject(err);
+            resolve([]);
           }
         });
       });

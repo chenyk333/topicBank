@@ -3,7 +3,7 @@
         :style="{minHeight:bghigth+'px'}">
     <view class="title">
       <view class="left">
-        <view class="name">广西-{{practices[subjectId-1].title}}</view>
+        <view class="name">广西-{{practices[subjectId-1] ? practices[subjectId-1].title : ''}}</view>
       </view>
       <view class="rigth"
             @click="toggle('bottom')">
@@ -11,7 +11,7 @@
                style="width: 35rpx;height: 35rpx;margin-left: 8rpx;"></image>
       </view>
     </view>
-    <view v-if="practices[subjectId-1] && practices[subjectId-1].newpracticesViewList.length === 0"
+    <view v-if="!practices[subjectId-1] || practices[subjectId-1].newpracticesViewList.length === 0"
           class="no-data">
       <image class="no-data-image"
              src="/static/images/404.png"
@@ -60,52 +60,117 @@ export default {
       subjectId: this.$store.state.subjectId,
       bghigth: 0,
       practices: [],
-      isExchange: false
+      isExchange: false,
+      open: true
     };
+  }, async onPullDownRefresh () {
+    try {
+      // 重新请求数据
+      await this.getChapters();
+      // 更新本地数据
+      this.practices = uni.getStorageSync("practicesList") || [];
+      if (this.$store.state.userInfo !== '') {
+        this.loadAnswerList();
+      }
+      // 重新统计题目
+      this.countQuestion();
+    } finally {
+      // 停止下拉刷新动画
+      uni.stopPullDownRefresh();
+    }
   }, async onShow () {
     // 获取页面高度赋值给this.bghigth
     this.bghigth = uni.getSystemInfoSync().windowHeight
     this.subjectId = this.$store.state.subjectId
 
-    await this.loadAnswerList()
-    this.getChapters()
+    uni.showLoading({ title: '加载中...' })
+    try {
+      // 并行加载数据和答题记录
+      await Promise.all([
+        this.getStorage(),
+      ])
+      if (this.$store.state.userInfo !== '') {
+        this.loadAnswerList()
+      }
+    } finally {
+      // 最后统计题目
+      this.countQuestion()
+      uni.hideLoading()
+    }
+
   }, methods: {
+    async getStorage () {
+      const cachedPractices = uni.getStorageSync("practicesList");
+      if (!cachedPractices || !Array.isArray(cachedPractices) || cachedPractices.length === 0) {
+        await this.getChapters()
+      }
+      this.practices = uni.getStorageSync("practicesList") || [];
+    },
+    countQuestion () {
+      // 确保 practices 是数组
+      if (!Array.isArray(this.practices) || this.practices.length === 0) {
+        return;
+      }
+
+      // 深拷贝一份数据进行修改
+      const updatedPractices = JSON.parse(JSON.stringify(this.practices));
+
+      // 未登录时，答题记录为空数组；已登录时从缓存读取
+      let answerList = [];
+      let answerTimeList = [];
+      if (this.$store.state.userInfo !== '') {
+        answerList = uni.getStorageSync("answerList") || [];
+        answerTimeList = this.$store.state.answerTimeList || [];
+      }
+
+      updatedPractices.forEach(practice => {
+        if (!practice.newpracticesViewList) return;
+        practice.newpracticesViewList.forEach(item => {
+          // 获取当前章节的答题记录
+          const answerRecords = answerList.filter(
+            record => record.subjectId == item.subjectId && record.practiceId == item.id
+          );
+
+          // 统计答题情况
+          if (answerRecords.length > 0 && item.subjectCount !== 0) {
+            item.trueCount = answerRecords.filter(record => record.recordState === 1).length || 0;
+            item.errorCount = answerRecords.filter(record => record.recordState === 0).length || 0;
+            item.ansCount = answerRecords.length || 0;
+          } else {
+            item.trueCount = 0;
+            item.errorCount = 0;
+            item.ansCount = 0;
+          }
+
+          // 计算答题时长
+          item.answerTime = uni.getStorageSync('questionsPractice' + item.id + item.subjectId + 'time') || 0
+        });
+      });
+
+      // 重新赋值触发响应式更新
+      this.practices = updatedPractices;
+    },
     getChapters () {
-      let that = this
-      let url = this.$store.state.api + 'subject/list'
-      // 请求章节练习数据
-      uni.request({
-        url: url,
-        method: 'GET',
-        data: {
-          pageNum: 1,
-          pageSize: 1000,
-          load_type: 'practices'
-        },
-        success: (res) => {
-          that.practices = res.data.rows;
-          that.practices.forEach(x => {
-            x.newpracticesViewList.forEach(a => {
-              if (that.$store.state.answerList.filter(item => (item.subjectId === a.subjectId) && (item.chapterId === a.id)).length != 0) {
-                a.trueCount = that.$store.state.answerList.filter(item => (item.subjectId === a.subjectId) && (item.chapterId === a.id) && (item.recordState === 1)).length || 0;
-                a.errorCount = that.$store.state.answerList.filter(item => (item.subjectId === a.subjectId) && (item.chapterId === a.id) && (item.recordState === 0)).length || 0;
-                a.ansCount = that.$store.state.answerList.filter(item => (item.subjectId === a.subjectId) && (item.chapterId === a.id)).length || 0;
-              } else {
-                a.trueCount = 0
-                a.errorCount = 0
-                a.ansCount = 0
-              }
-              if (that.$store.state.answerTimeList.filter(b => (b.subjectId == a.subjectId) && (b.chapterId == a.id)).length != 0) {
-                a.answerTime = Math.round((that.$store.state.answerTimeList.find(answerTimeItem => (answerTimeItem.subjectId == a.subjectId && answerTimeItem.chapterId == a.id)).usertime || 0) * 15 / 60)
-              } else {
-                a.answerTime = 0
-              }
-            })
-          })
-        },
-        fail: (err) => {
-          console.error('请求失败:', err);
-        },
+      return new Promise((resolve, reject) => {
+        let url = this.$store.state.api + 'subject/list'
+        // 请求章节练习数据
+        uni.request({
+          url: url,
+          method: 'GET',
+          data: {
+            pageNum: 1,
+            pageSize: 1000,
+            load_type: 'practices'
+          },
+          success: (res) => {
+            uni.setStorageSync("practicesList", res.data.rows);
+            resolve(res.data.rows)
+          },
+          fail: (err) => {
+            console.error('请求失败:', err);
+            reject(err)
+          },
+        });
       });
     },
     toggle (type) {
@@ -115,15 +180,14 @@ export default {
     }, async handle (data) {
       this.$store.state.subjectId = data.subjectId
       this.subjectId = data.subjectId;
-      await this.loadAnswerList()
-      this.getChapters()
+      this.countQuestion()
     }, closeTC () {
       this.$refs.popup.close()
     }, toAnswer (index) {
       if (this.$store.state.userInfo === '') return uni.navigateTo({
         url: '/subpkg/login/login'
       });
-      const item = this.$store.state.exChangeList.find(item => item.subjectId === this.subjectId && item.status === '可用') || false;
+      const item = this.$store.state.exChangeList.find(item => item.subjectId === this.subjectId + 4 && item.status === '可用') || false;
       if (item) {
         this.isExchange = true
       }
@@ -145,23 +209,10 @@ export default {
           icon: 'none'
         });
       }
-    }, async loadAnswerList () {
-      try {
-        uni.showLoading({
-          title: '加载中...'
-        })
-        const asList = await this.$store.dispatch('getAnswerRecordList');
-        console.log('回答列表:', asList);
-        this.$store.commit("updateAnswerList", asList)
-      } catch (error) {
-        console.error('获取回答列表失败:', error);
-        uni.showToast({
-          title: '获取回答列表失败',
-          icon: 'none'
-        });
-      } finally {
-        uni.hideLoading();
-      }
+    }, loadAnswerList () {
+      // 从缓存读取答题记录并更新到 store
+      const cachedAnswerList = uni.getStorageSync('answerList') || [];
+      this.$store.commit("updateAnswerList", cachedAnswerList)
     },
   }
 }
